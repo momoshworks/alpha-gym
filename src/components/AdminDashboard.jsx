@@ -39,7 +39,15 @@ import {
   parseQrToken,
   todayISO,
 } from '../utils/subscriptionUtils';
-import { getSavedSignups, isCloudDbConfigured, syncMembersToCloud } from '../utils/cloudDb';
+import {
+  fetchLogsFromCloud,
+  fetchMembersFromCloud,
+  fetchSignupsFromCloud,
+  getSavedSignups,
+  isCloudDbConfigured,
+  saveLogToCloud,
+  syncMembersToCloud,
+} from '../utils/cloudDb';
 
 const STORAGE_MEMBERS_KEY = 'alpha_gym_members_v3';
 const STORAGE_LOGS_KEY = 'alpha_gym_gate_logs_v1';
@@ -210,6 +218,8 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
 
   const [activeTab, setActiveTab] = useState('members'); // 'members' | 'analytics' | 'gate'
   const [waSentIds, setWaSentIds] = useState([]);
+  const [cloudSignups, setCloudSignups] = useState(() => getSavedSignups());
+  const cloudHydratedRef = useRef(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -235,8 +245,38 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
   const scanHandlerRef = useRef(null);
 
   useEffect(() => {
+    if (!isUnlocked) return;
+    let cancelled = false;
+    async function hydrateFromCloud() {
+      const [remoteMembers, remoteSignups, remoteLogs] = await Promise.all([
+        fetchMembersFromCloud(),
+        fetchSignupsFromCloud(),
+        fetchLogsFromCloud(),
+      ]);
+      if (cancelled) return;
+      if (remoteMembers) {
+        setMembers(remoteMembers);
+      } else {
+        setMembers((curr) => {
+          syncMembersToCloud(curr);
+          return curr;
+        });
+      }
+      if (remoteSignups) setCloudSignups(remoteSignups);
+      if (remoteLogs && remoteLogs.length > 0) setGateLogs(remoteLogs);
+      cloudHydratedRef.current = true;
+    }
+    hydrateFromCloud();
+    return () => {
+      cancelled = true;
+    };
+  }, [isUnlocked]);
+
+  useEffect(() => {
     localStorage.setItem(STORAGE_MEMBERS_KEY, JSON.stringify(members));
-    syncMembersToCloud(members);
+    if (cloudHydratedRef.current) {
+      syncMembersToCloud(members);
+    }
   }, [members]);
 
   useEffect(() => {
@@ -449,6 +489,11 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
     if (qrMember?.id === id) setQrMember(null);
   };
 
+  const appendGateLog = (entry) => {
+    setGateLogs((prev) => [entry, ...prev.slice(0, 29)]);
+    saveLogToCloud(entry);
+  };
+
   const handleScanToken = (rawToken) => {
     const memberId = parseQrToken(rawToken);
     const timestamp = new Date().toLocaleTimeString([], {
@@ -469,18 +514,15 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
         timestamp,
       };
       setLastScanResult(result);
-      setGateLogs((prev) => [
-        {
-          id: Date.now(),
-          time: timestamp,
-          memberName: 'Unknown Pass',
-          memberId: rawToken || '—',
-          branch: 'Main Gate',
-          granted: false,
-          reason: 'Invalid QR code',
-        },
-        ...prev.slice(0, 29),
-      ]);
+      appendGateLog({
+        id: Date.now(),
+        time: timestamp,
+        memberName: 'Unknown Pass',
+        memberId: rawToken || '—',
+        branch: 'Main Gate',
+        granted: false,
+        reason: 'Invalid QR code',
+      });
       return;
     }
 
@@ -497,18 +539,15 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
         timestamp,
       };
       setLastScanResult(result);
-      setGateLogs((prev) => [
-        {
-          id: Date.now(),
-          time: timestamp,
-          memberName: found.name,
-          memberId: found.id,
-          branch: found.branch,
-          granted: false,
-          reason: 'Subscription frozen',
-        },
-        ...prev.slice(0, 29),
-      ]);
+      appendGateLog({
+        id: Date.now(),
+        time: timestamp,
+        memberName: found.name,
+        memberId: found.id,
+        branch: found.branch,
+        granted: false,
+        reason: 'Subscription frozen',
+      });
       return;
     }
 
@@ -523,18 +562,15 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
         timestamp,
       };
       setLastScanResult(result);
-      setGateLogs((prev) => [
-        {
-          id: Date.now(),
-          time: timestamp,
-          memberName: found.name,
-          memberId: found.id,
-          branch: found.branch,
-          granted: false,
-          reason: `Expired (${found.endDate})`,
-        },
-        ...prev.slice(0, 29),
-      ]);
+      appendGateLog({
+        id: Date.now(),
+        time: timestamp,
+        memberName: found.name,
+        memberId: found.id,
+        branch: found.branch,
+        granted: false,
+        reason: `Expired (${found.endDate})`,
+      });
       return;
     }
 
@@ -550,18 +586,15 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
       timestamp,
     };
     setLastScanResult(result);
-    setGateLogs((prev) => [
-      {
-        id: Date.now(),
-        time: timestamp,
-        memberName: found.name,
-        memberId: found.id,
-        branch: found.branch,
-        granted: true,
-        reason: state.isExpiringSoon ? `Expiring in ${state.daysRemaining}d` : 'Valid pass',
-      },
-      ...prev.slice(0, 29),
-    ]);
+    appendGateLog({
+      id: Date.now(),
+      time: timestamp,
+      memberName: found.name,
+      memberId: found.id,
+      branch: found.branch,
+      granted: true,
+      reason: state.isExpiringSoon ? `Expiring in ${state.daysRemaining}d` : 'Valid pass',
+    });
   };
 
   useEffect(() => {
@@ -743,9 +776,9 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
         <div style={{ marginTop: 16, fontSize: 12, color: '#9ca3af' }}>
           Database:{' '}
           <strong style={{ color: isCloudDbConfigured() ? '#4ADE80' : '#E11D2E' }}>
-            {isCloudDbConfigured() ? 'Cloud Sync Connected' : 'Local Persistent DB Active'}
+            {isCloudDbConfigured() ? 'Cloudflare D1 Connected' : 'Local Persistent DB Active'}
           </strong>{' '}
-          · Saved Registrations: <strong>{getSavedSignups().length}</strong>
+          · Saved Registrations: <strong>{cloudSignups.length}</strong>
         </div>
       </section>
 
