@@ -19,7 +19,7 @@ export default function OffersBar({ offers, onOfferClick }) {
             key={`${offer.id}-${idx}`}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
-            <span style={{ color: '#E11D2E', fontWeight: 700 }}>{offer.badge}</span>
+            <span style={{ color: '#FF4B5C', fontWeight: 700 }}>{offer.badge}</span>
             <span style={{ color: 'rgba(250, 250, 250, 0.88)' }}>{offer.text}</span>
             <span style={{ color: 'rgba(225, 29, 46, 0.35)', marginInlineStart: 12 }}>•</span>
           </span>

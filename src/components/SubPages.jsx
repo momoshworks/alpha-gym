@@ -37,7 +37,7 @@ export function MembershipsPage() {
                   {plan.name}
                 </h2>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 20 }}>
-                  <span style={{ fontSize: 32, fontWeight: 700, color: '#E11D2E' }}>
+                  <span style={{ fontSize: 32, fontWeight: 700, color: '#FF4B5C' }}>
                     EGP {plan.price.toLocaleString()}
                   </span>
                   <span style={{ fontSize: 14, color: '#9c9c9c' }}>/ {plan.period}</span>
@@ -130,7 +130,7 @@ export function ClassesPage({ onOpenSignUp }) {
                   style={{
                     fontSize: 12,
                     fontWeight: 700,
-                    color: '#E11D2E',
+                    color: '#FF4B5C',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     marginBottom: 8,
@@ -189,7 +189,7 @@ export function LocationsPage({ onOpenSignUp }) {
                     fontSize: 11,
                     fontWeight: 700,
                     letterSpacing: '0.14em',
-                    color: '#E11D2E',
+                    color: '#FF4B5C',
                     textTransform: 'uppercase',
                   }}
                 >
@@ -280,7 +280,7 @@ export function FranchisePage() {
               coach certification, and centralized marketing support.
             </p>
             <div className="alpha-card">
-              <h3 className="font-heading" style={{ color: '#E11D2E', fontSize: 20 }}>
+              <h3 className="font-heading" style={{ color: '#FF4B5C', fontSize: 20 }}>
                 FRANCHISE SUPPORT INCLUDES
               </h3>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -302,7 +302,7 @@ export function FranchisePage() {
               FRANCHISE INQUIRY
             </h3>
             {sent ? (
-              <p style={{ color: '#E11D2E', fontSize: 15 }}>
+              <p style={{ color: '#FF4B5C', fontSize: 15 }}>
                 Thank you! Our Alpha Expansion Team will contact you within 48 hours.
               </p>
             ) : (
@@ -362,7 +362,7 @@ export function ContactPage() {
             <p style={{ color: '#d4d4d8', fontSize: 15 }}>
               محلة زياد، مركز سمنود، محافظة الغربية — Mahallat Al-Ziyad, Samannoud, Gharbia, Egypt
             </p>
-            <p style={{ color: '#E11D2E', fontWeight: 600 }}>hello@alphaegypt.com</p>
+            <p style={{ color: '#FF4B5C', fontWeight: 600 }}>hello@alphaegypt.com</p>
             <p style={{ color: '#d4d4d8', marginBottom: 16 }}>
               Admin WhatsApp / Hotline: +20 15 50580437 (Daily 8:00 AM – 11:00 PM)
             </p>
@@ -382,7 +382,7 @@ export function ContactPage() {
               SEND A MESSAGE
             </h2>
             {sent ? (
-              <p style={{ color: '#E11D2E' }}>
+              <p style={{ color: '#FF4B5C' }}>
                 Message received! Our team will get back to you shortly.
               </p>
             ) : (

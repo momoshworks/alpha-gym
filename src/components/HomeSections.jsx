@@ -25,16 +25,22 @@ export function HeroCarousel({ onNavigate, lang = 'en' }) {
         className="hero-slides-track"
         style={{ transform: `translateX(-${activeIndex * 100}%)` }}
       >
-        {HERO_SLIDES.map((slide, idx) => (
+        {HERO_SLIDES.map((slide, idx) => {
+          const Heading = idx === activeIndex ? 'h1' : 'h2';
+          return (
           <div
             key={slide.id}
             className={`hero-slide ${idx === activeIndex ? 'hero-slide--active' : ''}`}
+            aria-hidden={idx !== activeIndex}
+            inert={idx !== activeIndex}
           >
             <img
               src={slide.image}
               alt={slide.title}
               className={slide.type === 'video' ? 'hero-video-sim' : 'hero-slide-bg'}
               style={{ position: 'absolute', inset: 0 }}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchPriority={idx === 0 ? 'high' : undefined}
             />
             <div className="hero-slide-scrim" />
 
@@ -43,7 +49,7 @@ export function HeroCarousel({ onNavigate, lang = 'en' }) {
               {slide.highlight && (
                 <span className="hero-highlight-banner">{slide.highlight}</span>
               )}
-              <h1 className="hero-title">{slide.title}</h1>
+              <Heading className="hero-title">{slide.title}</Heading>
               <p className="hero-sub">{slide.subtitle}</p>
 
               <div className="hero-meta-row">
@@ -62,7 +68,8 @@ export function HeroCarousel({ onNavigate, lang = 'en' }) {
               </button>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <button
@@ -82,7 +89,7 @@ export function HeroCarousel({ onNavigate, lang = 'en' }) {
         <ChevronRight size={24} />
       </button>
 
-      <div className="hero-dots" role="tablist" aria-label="Hero slide pagination">
+      <div className="hero-dots" role="group" aria-label="Hero slide pagination">
         {HERO_SLIDES.map((slide, idx) => (
           <button
             key={slide.id}
@@ -97,151 +104,101 @@ export function HeroCarousel({ onNavigate, lang = 'en' }) {
   );
 }
 
-export function GlobalLegacy({ lang = 'en' }) {
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  return (
-    <section className="legacy-section">
-      <div className="legacy-inner">
-        <div className="legacy-collage" aria-label="Alpha heritage collage">
-          {LEGACY_PHOTOS.map((photo, idx) => (
-            <img
-              key={photo.alt}
-              src={photo.src}
-              alt={photo.alt}
-              className={`legacy-photo legacy-photo--${idx + 1}`}
-            />
-          ))}
-        </div>
-
-        <div className="legacy-copy">
-          <h2 className="heading-yellow">{t.legacyTitle}</h2>
-          <p>{t.legacyBody}</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function LocalStory({ onNavigate, lang = 'en' }) {
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  return (
-    <section className="local-story-section">
-      <div className="local-story-inner">
-        <h2 className="heading-yellow">{t.storyTitle}</h2>
-        <p>{t.storyBody}</p>
-        <button
-          type="button"
-          onClick={() => onNavigate('locations')}
-          className="btn-sharp btn-sharp--white"
-        >
-          {t.findClubBtn}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-export function WhatMakesUsDifferent({ onNavigate, lang = 'en' }) {
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  return (
-    <section className="different-section">
-      <img
-        src={DIFFERENT_IMAGE}
-        alt="Alpha Gym Egypt training floor"
-        className="different-bg"
-      />
-      <div className="different-inner">
-        <div className="different-card">
-          <h2>{t.diffTitle}</h2>
-          <p>{t.diffBody}</p>
-          <button
-            type="button"
-            onClick={() => onNavigate('locations')}
-            className="btn-sharp btn-sharp--dark"
-          >
-            {t.findClubBtn}
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function TestimonialsSlider({ lang = 'en' }) {
-  const [index, setIndex] = useState(0);
-  const maxIndex = TESTIMONIALS.length - 1;
+export function ExploreSections({ onNavigate, lang = 'en' }) {
+  const [active, setActive] = useState('legacy');
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
-  const prev = () => setIndex((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
-  const next = () => setIndex((i) => (i + 1) % TESTIMONIALS.length);
+  const tabs = [
+    {
+      id: 'legacy',
+      label: lang === 'ar' ? 'إرث ألفا' : 'GLOBAL LEGACY',
+      title: t.legacyTitle,
+      body: t.legacyBody,
+    },
+    {
+      id: 'story',
+      label: lang === 'ar' ? 'قصتنا' : 'LOCAL STORY',
+      title: t.storyTitle,
+      body: t.storyBody,
+    },
+    {
+      id: 'different',
+      label: lang === 'ar' ? 'لماذا ألفا' : 'WHY ALPHA',
+      title: t.diffTitle,
+      body: t.diffBody,
+    },
+  ];
+
+  const current = tabs.find((tab) => tab.id === active) || tabs[0];
 
   return (
-    <section className="testimonials-section">
-      <div className="testimonials-header" dir="rtl">
-        <h2 className="heading-yellow" style={{ fontFamily: 'var(--font-arabic)', fontWeight: 800 }}>
-          {t.testimonialsTitle}
-        </h2>
-        <p style={{ fontFamily: 'var(--font-arabic)' }}>{t.testimonialsSub}</p>
-      </div>
-
-      <div className="testimonials-track-wrap">
-        <div className="testimonials-viewport">
-          <div
-            className="testimonials-track"
-            style={{ transform: `translateX(-${Math.min(index, maxIndex) * 374}px)` }}
-          >
-            {TESTIMONIALS.map((item) => (
-              <article
-                key={item.name}
-                className="testimonial-card"
-                dir="rtl"
-                style={{ fontFamily: 'var(--font-arabic)' }}
-              >
-                <div className="testimonial-avatar" aria-hidden="true">
-                  {item.initials}
-                </div>
-                <h3
-                  className="testimonial-name"
-                  style={{ fontFamily: 'var(--font-arabic)', fontWeight: 800 }}
-                >
-                  {item.name}
-                </h3>
-                <p className="testimonial-quote">“{item.quote}”</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="testimonials-controls">
-          <button
-            type="button"
-            className="circle-arrow-btn"
-            onClick={prev}
-            aria-label="Previous testimonial"
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          <div style={{ display: 'flex', gap: 8 }}>
-            {TESTIMONIALS.map((item, idx) => (
+    <section className="explore-section" aria-label="About Alpha Club">
+      <div className="explore-inner">
+        <div className="explore-head">
+          <span className="explore-eyebrow">
+            {lang === 'ar' ? 'اكتشف نادي ألفا' : 'DISCOVER ALPHA'}
+          </span>
+          <div className="explore-tabs" role="tablist" aria-label="About Alpha sections">
+            {tabs.map((tab) => (
               <button
-                key={item.name}
+                key={tab.id}
+                id={`explore-tab-${tab.id}`}
                 type="button"
-                onClick={() => setIndex(idx)}
-                aria-label={`Show testimonial ${idx + 1}`}
-                className={`hero-dot ${idx === index ? 'hero-dot--active' : ''}`}
-              />
+                role="tab"
+                aria-selected={active === tab.id}
+                aria-controls={`explore-panel-${tab.id}`}
+                className={`explore-tab ${active === tab.id ? 'explore-tab--active' : ''}`}
+                onClick={() => setActive(tab.id)}
+              >
+                {tab.label}
+              </button>
             ))}
           </div>
+        </div>
 
-          <button
-            type="button"
-            className="circle-arrow-btn"
-            onClick={next}
-            aria-label="Next testimonial"
-          >
-            <ChevronRight size={20} />
-          </button>
+        <div
+          id={`explore-panel-${current.id}`}
+          role="tabpanel"
+          aria-labelledby={`explore-tab-${current.id}`}
+          className="explore-panel"
+          key={current.id}
+        >
+          <div className="explore-visual">
+            {current.id === 'legacy' ? (
+              <div className="legacy-collage explore-collage" aria-label="Alpha heritage collage">
+                {LEGACY_PHOTOS.map((photo, idx) => (
+                  <img
+                    key={photo.alt}
+                    src={photo.src}
+                    alt={photo.alt}
+                    className={`legacy-photo legacy-photo--${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ))}
+              </div>
+            ) : (
+              <img
+                src={current.id === 'story' ? './gym-deadlift.jpg' : DIFFERENT_IMAGE}
+                alt={current.title}
+                className="explore-image"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
+
+          <div className="explore-copy">
+            <h2 className="heading-yellow">{current.title}</h2>
+            <p>{current.body}</p>
+            <button
+              type="button"
+              onClick={() => onNavigate('locations')}
+              className="btn-sharp btn-sharp--white"
+            >
+              {t.findClubBtn}
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -325,6 +282,8 @@ export function TrainingSlideshow() {
               src={current.image}
               alt={current.title}
               className="training-image"
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -351,7 +310,12 @@ export function ClubGallery({ lang = 'en' }) {
         <div className="gallery-grid">
           {GALLERY_PHOTOS.map((item, idx) => (
             <div key={`${item.caption}-${idx}`} className="gallery-item">
-              <img src={item.src} alt={lang === 'ar' ? item.captionAr : item.caption} />
+              <img
+                src={item.src}
+                alt={lang === 'ar' ? item.captionAr : item.caption}
+                loading="lazy"
+                decoding="async"
+              />
               <div className="gallery-caption">
                 {lang === 'ar' ? item.captionAr : item.caption}
               </div>
@@ -392,22 +356,15 @@ export function LegendsVideoSection({ lang = 'en' }) {
   ];
 
   return (
-    <section
-      style={{
-        background: '#08080a',
-        padding: '72px 32px',
-        borderTop: '1px solid rgba(255,255,255,0.06)',
-        borderBottom: '1px solid rgba(255,255,255,0.06)',
-      }}
-    >
-      <div style={{ maxWidth: 1360, margin: '0 auto' }}>
+    <section className="legends-section">
+      <div className="legends-inner">
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
           <span
             style={{
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: '0.18em',
-              color: '#E11D2E',
+              color: '#FF4B5C',
               textTransform: 'uppercase',
             }}
           >
@@ -463,7 +420,7 @@ export function LegendsVideoSection({ lang = 'en' }) {
                 style={{ padding: '20px 24px', borderLeft: '3px solid #E11D2E' }}
               >
                 <div>
-                  <div style={{ fontSize: 12, color: '#E11D2E', fontWeight: 700, marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, color: '#FF4B5C', fontWeight: 700, marginBottom: 4 }}>
                     {leg.title}
                   </div>
                   <h3 className="font-heading" style={{ fontSize: 22, marginBottom: 6 }}>
@@ -474,6 +431,87 @@ export function LegendsVideoSection({ lang = 'en' }) {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TestimonialsSlider({ lang = 'en' }) {
+  const [index, setIndex] = useState(0);
+  const maxIndex = TESTIMONIALS.length - 1;
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+
+  const prev = () => setIndex((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
+  const next = () => setIndex((i) => (i + 1) % TESTIMONIALS.length);
+
+  return (
+    <section className="testimonials-section">
+      <div className="testimonials-header" dir="rtl">
+        <h2 className="heading-yellow" style={{ fontFamily: 'var(--font-arabic)', fontWeight: 800 }}>
+          {t.testimonialsTitle}
+        </h2>
+        <p style={{ fontFamily: 'var(--font-arabic)' }}>{t.testimonialsSub}</p>
+      </div>
+
+      <div className="testimonials-track-wrap">
+        <div className="testimonials-viewport">
+          <div
+            className="testimonials-track"
+            style={{ transform: `translateX(-${Math.min(index, maxIndex) * 374}px)` }}
+          >
+            {TESTIMONIALS.map((item) => (
+              <article
+                key={item.name}
+                className="testimonial-card"
+                dir="rtl"
+                style={{ fontFamily: 'var(--font-arabic)' }}
+              >
+                <div className="testimonial-avatar" aria-hidden="true">
+                  {item.initials}
+                </div>
+                <h3
+                  className="testimonial-name"
+                  style={{ fontFamily: 'var(--font-arabic)', fontWeight: 800 }}
+                >
+                  {item.name}
+                </h3>
+                <p className="testimonial-quote">“{item.quote}”</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="testimonials-controls">
+          <button
+            type="button"
+            className="circle-arrow-btn"
+            onClick={prev}
+            aria-label="Previous testimonial"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <div style={{ display: 'flex', gap: 8 }}>
+            {TESTIMONIALS.map((item, idx) => (
+              <button
+                key={item.name}
+                type="button"
+                onClick={() => setIndex(idx)}
+                aria-label={`Show testimonial ${idx + 1}`}
+                className={`hero-dot ${idx === index ? 'hero-dot--active' : ''}`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="circle-arrow-btn"
+            onClick={next}
+            aria-label="Next testimonial"
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
       </div>
     </section>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://momoshworks.github.io/alpha-gym/sitemap.xml

@@ -94,45 +94,6 @@ export const LEGACY_PHOTOS = [
 export const DIFFERENT_IMAGE =
   'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1800&q=80';
 
-export const TESTIMONIALS = [
-  {
-    name: 'مروان عصر',
-    initials: 'مع',
-    quote:
-      'ألفا غيرت طريقة تمريني تمامًا. صالة الحديد والأجهزة الاحترافية والكباتن ساعدوني أكسر أوزان كنت واقف عندها بقالي سنين.',
-  },
-  {
-    name: 'نجيب شحاتة',
-    initials: 'نش',
-    quote:
-      'أول ما بتدخل نادي ألفا في محلة زياد بتحس إنك في مكان احترافي بجد. نظافة ونظام وطاقة حماسية تشجعك تتمرن كل يوم.',
-  },
-  {
-    name: 'مصطفى السيد',
-    initials: 'مس',
-    quote:
-      'حصص القوة والملاكمة ملهاش مثيل في سمنود والغربية كلها. كل كابتن بيركز معاك في الأداء وبيحمسك توصل لأعلى مستوى.',
-  },
-  {
-    name: 'طارق منصور',
-    initials: 'طم',
-    quote:
-      'حديد تقيل، جو رجالي محترم، ومفيش أي تشتيت. أفضل جيم رجالي في مركز سمنود ومحافظة الغربية بلا منازع.',
-  },
-  {
-    name: 'خالد الجمل',
-    initials: 'خج',
-    quote:
-      'اتمرنت في جيمات كتير في القاهرة والمنصورة، ونادي ألفا في محلة زياد ينافس أكبر الأندية من حيث التجهيز والمتابعة.',
-  },
-  {
-    name: 'محمد مشير',
-    initials: 'مم',
-    quote:
-      'خسيت 18 كيلو في 6 شهور مع الكابتن الشخصي في ألفا. المكان مش مجرد جيم، ده عيلة وصحبة بتشدك لقدام.',
-  },
-];
-
 export const TRAINING_SLIDES = [
   {
     eyebrow: 'TRAINING AT ALPHA',
@@ -287,8 +248,6 @@ export const TRANSLATIONS = {
     diffTitle: 'WHAT MAKES US DIFFERENT',
     diffBody:
       'Our club is designed for every fitness level — from first-timers to athletes. We combine science-backed training, premium equipment, and a culture of motivation that keeps you coming back. Because here, strength is more than muscle — it’s a mindset.',
-    testimonialsTitle: 'آراء أعضائنا',
-    testimonialsSub: 'قصص نجاح وتحولات حقيقية من أبطال نادي ألفا',
     footerCompany: 'OUR COMPANY',
     footerBenefits: 'EXCLUSIVE BENEFITS',
     footerBenefitsSub: 'Sign up for exclusive offers, news and events.',
@@ -318,8 +277,6 @@ export const TRANSLATIONS = {
     diffTitle: 'ما يميز نادي ألفا',
     diffBody:
       'نادينا مصمم لكل المستويات — من المبتدئين حتى المحترفين. نجمع بين التدريب العلمي، الأجهزة الحديثة، وثقافة الالتزام التي تجعلك تتطور كل يوم. القوة هنا ليست عضلات فقط، بل أسلوب حياة.',
-    testimonialsTitle: 'آراء أعضائنا',
-    testimonialsSub: 'قصص نجاح وتحولات حقيقية من أبطال نادي ألفا',
     footerCompany: 'عن النادي',
     footerBenefits: 'عروض حصرية',
     footerBenefitsSub: 'اشترك ليصلك أحدث العروض والأخبار والبطولات.',
@@ -367,5 +324,44 @@ export const GALLERY_PHOTOS = [
     src: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=80',
     caption: 'PRO CARDIO & MACHINE FLOOR',
     captionAr: 'صالة الأجهزة الاحترافية والكارديو',
+  },
+];
+
+export const TESTIMONIALS = [
+  {
+    name: 'مروان عصر',
+    initials: 'مع',
+    quote:
+      'ألفا غيرت طريقة تمريني تمامًا. صالة الحديد والأجهزة الاحترافية والكباتن ساعدوني أكسر أوزان كنت واقف عندها بقالي سنين.',
+  },
+  {
+    name: 'نجيب شحاتة',
+    initials: 'نش',
+    quote:
+      'أول ما بتدخل نادي ألفا في محلة زياد بتحس إنك في مكان احترافي بجد. نظافة ونظام وطاقة حماسية تشجعك تتمرن كل يوم.',
+  },
+  {
+    name: 'مصطفى السيد',
+    initials: 'مس',
+    quote:
+      'حصص القوة والملاكمة ملهاش مثيل في سمنود والغربية كلها. كل كابتن بيركز معاك في الأداء وبيحمسك توصل لأعلى مستوى.',
+  },
+  {
+    name: 'طارق منصور',
+    initials: 'طم',
+    quote:
+      'حديد تقيل، جو رجالي محترم، ومفيش أي تشتيت. أفضل جيم رجالي في مركز سمنود ومحافظة الغربية بلا منازع.',
+  },
+  {
+    name: 'خالد الجمل',
+    initials: 'خج',
+    quote:
+      'اتمرنت في جيمات كتير في القاهرة والمنصورة، ونادي ألفا في محلة زياد ينافس أكبر الأندية من حيث التجهيز والمتابعة.',
+  },
+  {
+    name: 'محمد مشير',
+    initials: 'مم',
+    quote:
+      'خسيت 18 كيلو في 6 شهور مع الكابتن الشخصي في ألفا. المكان مش مجرد جيم، ده عيلة وصحبة بتشدك لقدام.',
   },
 ];

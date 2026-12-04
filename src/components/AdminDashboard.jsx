@@ -99,7 +99,7 @@ function QrPassModal({ member, onClose, onTestInScanner }) {
             fontSize: 11,
             fontWeight: 700,
             letterSpacing: '0.16em',
-            color: '#E11D2E',
+            color: '#FF4B5C',
             marginBottom: 6,
           }}
         >
@@ -145,7 +145,7 @@ function QrPassModal({ member, onClose, onTestInScanner }) {
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
             <span style={{ color: '#9c9c9c' }}>Valid Until:</span>
-            <span style={{ color: '#E11D2E', fontWeight: 600 }}>{member.endDate}</span>
+            <span style={{ color: '#FF4B5C', fontWeight: 600 }}>{member.endDate}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ color: '#9c9c9c' }}>Status:</span>
@@ -656,7 +656,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
 
         <section className="subpage-body" style={{ paddingTop: 40, paddingBottom: 96 }}>
           <div className="alpha-card" style={{ maxWidth: 420, margin: '0 auto' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#E11D2E' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#FF4B5C' }}>
               <Lock size={22} />
               <h2 className="heading-yellow" style={{ fontSize: 22 }}>
                 ENTER ADMIN PASSWORD
@@ -699,7 +699,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                 UNLOCK ADMIN PORTAL
               </button>
               <p style={{ fontSize: 12, color: '#9c9c9c', marginTop: 12, textAlign: 'center' }}>
-                Default passcode: <strong style={{ color: '#E11D2E' }}>alpha2026</strong>
+                Default passcode: <strong style={{ color: '#FF4B5C' }}>alpha2026</strong>
               </p>
             </form>
           </div>
@@ -823,10 +823,10 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
               borderColor: expiringSoonMembers.length > 0 ? '#E11D2E' : undefined,
             }}
           >
-            <span style={{ fontSize: 12, color: '#E11D2E', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 12, color: '#FF4B5C', textTransform: 'uppercase' }}>
               Expiring ≤ 3 Days
             </span>
-            <strong className="font-heading" style={{ fontSize: 32, color: '#E11D2E' }}>
+            <strong className="font-heading" style={{ fontSize: 32, color: '#FF4B5C' }}>
               {expiringSoonMembers.length}
             </strong>
           </div>
@@ -863,7 +863,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                color: '#E11D2E',
+                color: '#FF4B5C',
                 fontWeight: 700,
                 fontSize: 15,
                 marginBottom: 12,
@@ -894,7 +894,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                     <strong style={{ color: '#FFFFFF' }}>{m.name}</strong>{' '}
                     <span style={{ color: '#9c9c9c', fontSize: 13 }}>
                       ({m.id} · {m.branch}) — Ends {m.endDate} (
-                      <strong style={{ color: '#E11D2E' }}>
+                      <strong style={{ color: '#FF4B5C' }}>
                         {m.subState.daysRemaining === 0
                           ? 'Today'
                           : `${m.subState.daysRemaining} day(s) left`}
@@ -1027,7 +1027,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                   <tr
                     style={{
                       background: '#1d1d20',
-                      color: '#E11D2E',
+                      color: '#FF4B5C',
                       fontSize: 12,
                       textTransform: 'uppercase',
                       letterSpacing: '0.08em',
@@ -1055,14 +1055,14 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                         </div>
                       </td>
                       <td style={{ padding: '14px 16px', fontSize: 13 }}>
-                        <div style={{ fontWeight: 700, color: '#E11D2E' }}>
+                        <div style={{ fontWeight: 700, color: '#FF4B5C' }}>
                           {m.price ?? 200} EGP
                         </div>
                         <div style={{ fontSize: 12, color: '#d4d4d8' }}>{m.plan}</div>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
                         <div>
-                          {m.startDate} → <strong style={{ color: '#E11D2E' }}>{m.endDate}</strong>
+                          {m.startDate} → <strong style={{ color: '#FF4B5C' }}>{m.endDate}</strong>
                         </div>
                         <div style={{ fontSize: 12, color: '#9c9c9c' }}>
                           {m.isFrozen
@@ -1203,7 +1203,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                           <span>
                             <strong>{item.name}</strong> ({item.price} EGP) · {item.count} member(s)
                           </span>
-                          <strong style={{ color: '#E11D2E' }}>
+                          <strong style={{ color: '#FF4B5C' }}>
                             {item.revenue.toLocaleString()} EGP ({pct}%)
                           </strong>
                         </div>
@@ -1242,7 +1242,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                   </div>
                   <div style={{ background: '#111113', padding: 16, borderLeft: '3px solid #E11D2E' }}>
                     <div style={{ fontSize: 12, color: '#9c9c9c' }}>EXPIRING ≤ 3 DAYS</div>
-                    <div className="font-heading" style={{ fontSize: 28, color: '#E11D2E' }}>
+                    <div className="font-heading" style={{ fontSize: 28, color: '#FF4B5C' }}>
                       {expiringSoonMembers.length}
                     </div>
                   </div>
@@ -1277,7 +1277,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                   <tr
                     style={{
                       background: '#1d1d20',
-                      color: '#E11D2E',
+                      color: '#FF4B5C',
                       fontSize: 12,
                       textTransform: 'uppercase',
                       letterSpacing: '0.08em',
@@ -1298,7 +1298,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                         <span style={{ color: '#9c9c9c', fontSize: 12 }}>({m.id})</span>
                       </td>
                       <td style={{ padding: '12px 16px', color: '#d4d4d8' }}>{m.plan}</td>
-                      <td style={{ padding: '12px 16px', color: '#E11D2E', fontWeight: 700 }}>
+                      <td style={{ padding: '12px 16px', color: '#FF4B5C', fontWeight: 700 }}>
                         {m.price ?? 200} EGP
                       </td>
                       <td style={{ padding: '12px 16px', color: '#4ADE80', fontWeight: 700 }}>
@@ -1314,7 +1314,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                       fontWeight: 700,
                     }}
                   >
-                    <td colSpan={3} style={{ padding: '14px 16px', color: '#E11D2E' }}>
+                    <td colSpan={3} style={{ padding: '14px 16px', color: '#FF4B5C' }}>
                       INCOME TOTAL ({enrichedMembers.length} MEMBERS)
                     </td>
                     <td colSpan={2} style={{ padding: '14px 16px', color: '#4ADE80', fontSize: 16 }}>
@@ -1550,7 +1550,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
               )}
 
               {cameraError && (
-                <p style={{ fontSize: 12, color: '#E11D2E', background: '#111', padding: 10 }}>
+                <p style={{ fontSize: 12, color: '#FF4B5C', background: '#111', padding: 10 }}>
                   {cameraError}
                 </p>
               )}
@@ -1734,7 +1734,7 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                           {log.branch} · {log.reason}
                         </div>
                       </div>
-                      <span style={{ fontSize: 12, color: '#E11D2E', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: 12, color: '#FF4B5C', whiteSpace: 'nowrap' }}>
                         {log.time}
                       </span>
                     </div>

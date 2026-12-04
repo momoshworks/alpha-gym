@@ -62,13 +62,15 @@ export default function Header({
               type="button"
               className="header-icon-btn"
               onClick={onToggleLang}
-              aria-label="Toggle language"
+              aria-label={
+                lang === 'ar' ? 'EN — Switch to English' : 'عربي — التبديل إلى العربية'
+              }
               style={{
                 border: '1px solid rgba(225, 29, 46, 0.5)',
                 padding: '4px 10px',
                 fontSize: 12,
                 fontWeight: 700,
-                color: '#E11D2E',
+                color: '#FF4B5C',
               }}
             >
               <Globe size={14} />
