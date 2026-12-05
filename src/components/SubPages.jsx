@@ -22,7 +22,7 @@ export function MembershipsPage() {
                 <span
                   style={{
                     display: 'inline-block',
-                    background: '#E05360',
+                    background: '#2DD4BF',
                     color: '#FFFFFF',
                     fontSize: 11,
                     fontWeight: 700,
@@ -37,7 +37,7 @@ export function MembershipsPage() {
                   {plan.name}
                 </h2>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 20 }}>
-                  <span style={{ fontSize: 32, fontWeight: 700, color: '#F2848E' }}>
+                  <span style={{ fontSize: 32, fontWeight: 700, color: '#38BDF8' }}>
                     EGP {plan.price.toLocaleString()}
                   </span>
                   <span style={{ fontSize: 14, color: '#9c9c9c' }}>/ {plan.period}</span>
@@ -48,7 +48,7 @@ export function MembershipsPage() {
                       key={feat}
                       style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}
                     >
-                      <Check size={16} color="#E05360" />
+                      <Check size={16} color="#2DD4BF" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -130,7 +130,7 @@ export function ClassesPage({ onOpenSignUp }) {
                   style={{
                     fontSize: 12,
                     fontWeight: 700,
-                    color: '#F2848E',
+                    color: '#38BDF8',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     marginBottom: 8,
@@ -189,7 +189,7 @@ export function LocationsPage({ onOpenSignUp }) {
                     fontSize: 11,
                     fontWeight: 700,
                     letterSpacing: '0.14em',
-                    color: '#F2848E',
+                    color: '#38BDF8',
                     textTransform: 'uppercase',
                   }}
                 >
@@ -209,15 +209,15 @@ export function LocationsPage({ onOpenSignUp }) {
                   }}
                 >
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <MapPin size={16} color="#E05360" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <MapPin size={16} color="#2DD4BF" style={{ flexShrink: 0, marginTop: 3 }} />
                     <span>{branch.address}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <Clock size={16} color="#E05360" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <Clock size={16} color="#2DD4BF" style={{ flexShrink: 0, marginTop: 3 }} />
                     <span>{branch.hours}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <Phone size={16} color="#E05360" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <Phone size={16} color="#2DD4BF" style={{ flexShrink: 0, marginTop: 3 }} />
                     <span>{branch.phone}</span>
                   </div>
                 </div>
@@ -280,18 +280,18 @@ export function FranchisePage() {
               coach certification, and centralized marketing support.
             </p>
             <div className="alpha-card">
-              <h3 className="font-heading" style={{ color: '#F2848E', fontSize: 20 }}>
+              <h3 className="font-heading" style={{ color: '#38BDF8', fontSize: 20 }}>
                 FRANCHISE SUPPORT INCLUDES
               </h3>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <li style={{ display: 'flex', gap: 10 }}>
-                  <Check size={16} color="#E05360" /> Site selection & 3D floor-plan engineering
+                  <Check size={16} color="#2DD4BF" /> Site selection & 3D floor-plan engineering
                 </li>
                 <li style={{ display: 'flex', gap: 10 }}>
-                  <Check size={16} color="#E05360" /> Direct Hammer Strength & Eleiko procurement
+                  <Check size={16} color="#2DD4BF" /> Direct Hammer Strength & Eleiko procurement
                 </li>
                 <li style={{ display: 'flex', gap: 10 }}>
-                  <Check size={16} color="#E05360" /> Alpha Academy trainer & staff onboarding
+                  <Check size={16} color="#2DD4BF" /> Alpha Academy trainer & staff onboarding
                 </li>
               </ul>
             </div>
@@ -302,7 +302,7 @@ export function FranchisePage() {
               FRANCHISE INQUIRY
             </h3>
             {sent ? (
-              <p style={{ color: '#F2848E', fontSize: 15 }}>
+              <p style={{ color: '#38BDF8', fontSize: 15 }}>
                 Thank you! Our Alpha Expansion Team will contact you within 48 hours.
               </p>
             ) : (
@@ -362,7 +362,7 @@ export function ContactPage() {
             <p style={{ color: '#d4d4d8', fontSize: 15 }}>
               محلة زياد، مركز سمنود، محافظة الغربية — Mahallat Al-Ziyad, Samannoud, Gharbia, Egypt
             </p>
-            <p style={{ color: '#F2848E', fontWeight: 600 }}>hello@alphaegypt.com</p>
+            <p style={{ color: '#38BDF8', fontWeight: 600 }}>hello@alphaegypt.com</p>
             <p style={{ color: '#d4d4d8', marginBottom: 16 }}>
               Admin WhatsApp / Hotline: +20 15 50580437 (Daily 8:00 AM – 11:00 PM)
             </p>
@@ -382,7 +382,7 @@ export function ContactPage() {
               SEND A MESSAGE
             </h2>
             {sent ? (
-              <p style={{ color: '#F2848E' }}>
+              <p style={{ color: '#38BDF8' }}>
                 Message received! Our team will get back to you shortly.
               </p>
             ) : (

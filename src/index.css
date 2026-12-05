@@ -1,25 +1,25 @@
 :root {
-  --color-bg: #111319;
-  --color-surface: #191d26;
-  --color-footer: #0d0f14;
-  --color-overlay-light: rgba(241, 245, 249, 0.94);
+  --color-bg: #161b26;
+  --color-surface: #202737;
+  --color-footer: #111620;
+  --color-overlay-light: rgba(241, 245, 249, 0.95);
   --color-overlay-dark-text: #1e293b;
-  --color-btn-dark: #191d26;
-  --color-accent: #e05360;
-  --color-accent-amber: #eb6b77;
-  --color-accent-light: #f2848e;
-  --color-text: #e7ebf2;
+  --color-btn-dark: #1e2534;
+  --color-accent: #2dd4bf;
+  --color-accent-amber: #5eead4;
+  --color-accent-light: #38bdf8;
+  --color-text: #cbd5e1;
   --color-text-muted: #94a3b8;
-  --color-white: #ffffff;
-  --color-border: rgba(226, 232, 240, 0.1);
+  --color-white: #f1f5f9;
+  --color-border: rgba(148, 163, 184, 0.18);
 
-  --font-heading: 'Abril Fatface', Georgia, serif;
-  --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-arabic: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --button-radius: 10px;
+  --button-radius: 12px;
   --card-radius: 20px;
-  --container-max: 1360px;
+  --container-max: 1320px;
   --transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -43,10 +43,13 @@ html {
 
 body {
   background-color: var(--color-bg);
-  background-image: radial-gradient(ellipse 85% 45% at 50% -5%, rgba(224, 83, 96, 0.08), transparent);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(45, 212, 191, 0.08), transparent),
+    radial-gradient(ellipse 70% 45% at 85% 20%, rgba(56, 189, 248, 0.07), transparent);
   color: var(--color-text);
   overflow-x: hidden;
   min-height: 100vh;
+  line-height: 1.75;
 }
 
 /* Creative Scroll Progress & Reveal Animations */
@@ -57,7 +60,7 @@ body {
   height: 3px;
   z-index: 9998;
   background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light), #e2e8f0);
-  box-shadow: 0 0 10px rgba(224, 83, 96, 0.45);
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.45);
   transition: width 0.1s linear;
   pointer-events: none;
 }
@@ -169,32 +172,31 @@ html[dir='rtl'] .skip-link {
 /* Typography helpers */
 .font-heading {
   font-family: var(--font-heading);
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .heading-yellow {
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 700;
   color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
-/* Sharp 0px-radius buttons */
+/* Soft rounded buttons */
 .btn-sharp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: var(--font-heading);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 15px 32px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  padding: 13px 26px;
   border-radius: var(--button-radius);
-  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .btn-sharp:hover {
@@ -222,11 +224,12 @@ html[dir='rtl'] .skip-link {
 
 .btn-sharp--yellow {
   background-color: var(--color-accent);
-  color: #ffffff;
+  color: #0f172a;
 }
 
 .btn-sharp--yellow:hover {
   background-color: var(--color-accent-amber);
+  color: #0f172a;
 }
 
 .btn-sharp--outline {
@@ -437,11 +440,11 @@ html[dir='rtl'] .offers-ticker-track {
 }
 
 .header-nav-link {
-  font-family: var(--font-heading);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-white);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  color: var(--color-text);
   padding: 4px 0;
   position: relative;
   transition: color 0.2s ease;
@@ -542,7 +545,7 @@ html[dir='rtl'] .offers-ticker-track {
   top: 148px;
   left: 36px;
   z-index: 10;
-  background: rgba(224, 83, 96, 0.9);
+  background: rgba(45, 212, 191, 0.9);
   backdrop-filter: blur(8px);
   color: #ffffff;
   font-family: var(--font-heading);
@@ -578,15 +581,16 @@ html[dir='rtl'] .offers-ticker-track {
 
 .hero-title {
   font-family: var(--font-heading);
-  font-size: clamp(2.4rem, 5vw, 4.25rem);
-  line-height: 1.05;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 4.4vw, 3.75rem);
+  line-height: 1.12;
   color: var(--color-white);
-  text-transform: uppercase;
-  max-width: 780px;
+  letter-spacing: -0.02em;
+  max-width: 720px;
 }
 
 .hero-highlight-banner {
-  background: rgba(224, 83, 96, 0.92);
+  background: rgba(45, 212, 191, 0.92);
   color: #ffffff;
   font-weight: 700;
   font-size: 13px;
@@ -707,7 +711,7 @@ html[dir='rtl'] .offers-ticker-track {
 /* Explore: tabbed about section (replaces stacked full-width blocks) */
 .explore-section {
   padding: 72px 32px 80px;
-  background: radial-gradient(circle at 12% 0%, rgba(224, 83, 96, 0.1), transparent 55%),
+  background: radial-gradient(circle at 12% 0%, rgba(45, 212, 191, 0.1), transparent 55%),
     var(--color-bg);
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -1157,7 +1161,7 @@ html[dir='rtl'] .offers-ticker-track {
   width: 100%;
   max-width: 480px;
   background: var(--color-surface);
-  border: 1px solid rgba(224, 83, 96, 0.35);
+  border: 1px solid rgba(45, 212, 191, 0.35);
   border-radius: var(--card-radius);
   padding: 36px 32px;
   position: relative;
@@ -1225,7 +1229,7 @@ html[dir='rtl'] .offers-ticker-track {
 /* Subpages layout */
 .subpage-hero {
   padding: 172px 32px 64px;
-  background: radial-gradient(circle at top center, rgba(224, 83, 96, 0.12), transparent 60%), #000000;
+  background: radial-gradient(circle at top center, rgba(45, 212, 191, 0.12), transparent 60%), #000000;
   text-align: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -1275,8 +1279,8 @@ html[dir='rtl'] .offers-ticker-track {
 
 .alpha-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(224, 83, 96, 0.45);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), 0 0 24px rgba(224, 83, 96, 0.08);
+  border-color: rgba(45, 212, 191, 0.45);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), 0 0 24px rgba(45, 212, 191, 0.08);
 }
 
 /* Men's Gym Photo Gallery */
@@ -1310,7 +1314,7 @@ html[dir='rtl'] .offers-ticker-track {
 
 .gallery-item:hover {
   transform: translateY(-4px);
-  border-color: rgba(224, 83, 96, 0.4);
+  border-color: rgba(45, 212, 191, 0.4);
 }
 
 .gallery-item img {

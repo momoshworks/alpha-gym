@@ -80,7 +80,7 @@ export default function Footer({ onNavigate, lang = 'en' }) {
           <div>
             <div className="footer-heading">{t.footerBenefits}</div>
             {subscribed ? (
-              <p style={{ color: '#F2848E', fontSize: 14, marginBottom: 20 }}>
+              <p style={{ color: '#38BDF8', fontSize: 14, marginBottom: 20 }}>
                 Thank you for subscribing to Alpha Egypt exclusive offers and events!
               </p>
             ) : (
@@ -96,7 +96,7 @@ export default function Footer({ onNavigate, lang = 'en' }) {
                 <button
                   type="submit"
                   aria-label="Subscribe"
-                  style={{ color: '#F2848E', display: 'flex', alignItems: 'center', padding: 4 }}
+                  style={{ color: '#38BDF8', display: 'flex', alignItems: 'center', padding: 4 }}
                 >
                   <ArrowRight size={18} />
                 </button>

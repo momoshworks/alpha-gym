@@ -384,7 +384,7 @@ export function LegendsVideoSection({ lang = 'en' }) {
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: '0.18em',
-              color: '#F2848E',
+              color: '#38BDF8',
               textTransform: 'uppercase',
             }}
           >
@@ -411,7 +411,7 @@ export function LegendsVideoSection({ lang = 'en' }) {
               paddingBottom: '56.25%',
               height: 0,
               overflow: 'hidden',
-              border: '1px solid rgba(224, 83, 96, 0.4)',
+              border: '1px solid rgba(45, 212, 191, 0.4)',
               background: '#000000',
             }}
           >
@@ -437,10 +437,10 @@ export function LegendsVideoSection({ lang = 'en' }) {
               <div
                 key={leg.name}
                 className="alpha-card"
-                style={{ padding: '20px 24px', borderLeft: '3px solid #E05360' }}
+                style={{ padding: '20px 24px', borderLeft: '3px solid #2DD4BF' }}
               >
                 <div>
-                  <div style={{ fontSize: 12, color: '#F2848E', fontWeight: 700, marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, color: '#38BDF8', fontWeight: 700, marginBottom: 4 }}>
                     {leg.title}
                   </div>
                   <h3 className="font-heading" style={{ fontSize: 22, marginBottom: 6 }}>

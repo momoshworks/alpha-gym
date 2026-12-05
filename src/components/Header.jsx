@@ -66,11 +66,11 @@ export default function Header({
                 lang === 'ar' ? 'EN — Switch to English' : 'عربي — التبديل إلى العربية'
               }
               style={{
-                border: '1px solid rgba(224, 83, 96, 0.5)',
+                border: '1px solid rgba(45, 212, 191, 0.5)',
                 padding: '4px 10px',
                 fontSize: 12,
                 fontWeight: 700,
-                color: '#F2848E',
+                color: '#38BDF8',
               }}
             >
               <Globe size={14} />
