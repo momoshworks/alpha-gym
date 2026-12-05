@@ -248,6 +248,8 @@ export const TRANSLATIONS = {
     diffTitle: 'WHAT MAKES US DIFFERENT',
     diffBody:
       'Our club is designed for every fitness level — from first-timers to athletes. We combine science-backed training, premium equipment, and a culture of motivation that keeps you coming back. Because here, strength is more than muscle — it’s a mindset.',
+    testimonialsTitle: 'آراء أعضائنا',
+    testimonialsSub: 'قصص نجاح وتحولات حقيقية من أبطال نادي ألفا',
     footerCompany: 'OUR COMPANY',
     footerBenefits: 'EXCLUSIVE BENEFITS',
     footerBenefitsSub: 'Sign up for exclusive offers, news and events.',
