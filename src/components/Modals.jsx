@@ -58,7 +58,7 @@ export function SignUpModal({ isOpen, onClose }) {
 
         {submitted ? (
           <div style={{ textAlign: 'center', padding: '18px 0' }}>
-            <p style={{ color: '#FF4B5C', fontWeight: 600, fontSize: 17, marginBottom: 10 }}>
+            <p style={{ color: '#F2848E', fontWeight: 600, fontSize: 17, marginBottom: 10 }}>
               Welcome to Alpha Egypt, {form.firstName || 'Athlete'}!
             </p>
             <p style={{ fontSize: 14, color: '#d4d4d8', marginBottom: 24 }}>
@@ -222,7 +222,7 @@ export function SearchModal({ isOpen, onClose, onNavigate }) {
                 border: '1px solid rgba(255,255,255,0.08)',
               }}
             >
-              <span style={{ fontSize: 11, color: '#FF4B5C', textTransform: 'uppercase' }}>Membership</span>
+              <span style={{ fontSize: 11, color: '#F2848E', textTransform: 'uppercase' }}>Membership</span>
               <div style={{ fontWeight: 600 }}>{m.name} — EGP {m.price.toLocaleString()}</div>
             </button>
           ))}
@@ -238,7 +238,7 @@ export function SearchModal({ isOpen, onClose, onNavigate }) {
                 border: '1px solid rgba(255,255,255,0.08)',
               }}
             >
-              <span style={{ fontSize: 11, color: '#FF4B5C', textTransform: 'uppercase' }}>{c.category}</span>
+              <span style={{ fontSize: 11, color: '#F2848E', textTransform: 'uppercase' }}>{c.category}</span>
               <div style={{ fontWeight: 600 }}>{c.name}</div>
             </button>
           ))}
@@ -254,7 +254,7 @@ export function SearchModal({ isOpen, onClose, onNavigate }) {
                 border: '1px solid rgba(255,255,255,0.08)',
               }}
             >
-              <span style={{ fontSize: 11, color: '#FF4B5C', textTransform: 'uppercase' }}>Club · {b.city}</span>
+              <span style={{ fontSize: 11, color: '#F2848E', textTransform: 'uppercase' }}>Club · {b.city}</span>
               <div style={{ fontWeight: 600 }}>{b.name}</div>
             </button>
           ))}
@@ -287,7 +287,7 @@ export function AccountModal({ isOpen, onClose }) {
         </h3>
         {signedIn ? (
           <div style={{ padding: '16px 0' }}>
-            <p style={{ color: '#FF4B5C', fontWeight: 600, marginBottom: 8 }}>
+            <p style={{ color: '#F2848E', fontWeight: 600, marginBottom: 8 }}>
               Signed in as {email}
             </p>
             <p style={{ fontSize: 14, color: '#d4d4d8', marginBottom: 20 }}>
@@ -363,7 +363,7 @@ export function CartDrawer({ isOpen, onClose, items, onRemoveItem, onClearCart }
           maxWidth: '92vw',
           height: '100%',
           background: '#141416',
-          borderLeft: '1px solid rgba(225, 29, 46,0.25)',
+          borderLeft: '1px solid rgba(224, 83, 96,0.25)',
           padding: 28,
           display: 'flex',
           flexDirection: 'column',
@@ -392,7 +392,7 @@ export function CartDrawer({ isOpen, onClose, items, onRemoveItem, onClearCart }
 
           {checkedOut ? (
             <div style={{ padding: '24px 0' }}>
-              <p style={{ color: '#FF4B5C', fontWeight: 600, fontSize: 17, marginBottom: 8 }}>
+              <p style={{ color: '#F2848E', fontWeight: 600, fontSize: 17, marginBottom: 8 }}>
                 Order Confirmed!
               </p>
               <p style={{ fontSize: 14, color: '#d4d4d8' }}>
@@ -419,7 +419,7 @@ export function CartDrawer({ isOpen, onClose, items, onRemoveItem, onClearCart }
                 >
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14 }}>{item.name}</div>
-                    <div style={{ fontSize: 13, color: '#FF4B5C' }}>
+                    <div style={{ fontSize: 13, color: '#F2848E' }}>
                       EGP {item.price.toLocaleString()} × {item.qty}
                     </div>
                   </div>
@@ -449,7 +449,7 @@ export function CartDrawer({ isOpen, onClose, items, onRemoveItem, onClearCart }
               }}
             >
               <span>Total</span>
-              <span style={{ color: '#FF4B5C' }}>EGP {total.toLocaleString()}</span>
+              <span style={{ color: '#F2848E' }}>EGP {total.toLocaleString()}</span>
             </div>
             <button
               type="button"

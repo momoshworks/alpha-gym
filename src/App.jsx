@@ -99,10 +99,21 @@ export default function App() {
   const [showCart, setShowCart] = useState(false);
   const [cart, setCart] = useState([]);
   const [loadingVisible, setLoadingVisible] = useState(true);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     const t = setTimeout(() => setLoadingVisible(false), 1200);
     return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      setScrollProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
@@ -151,7 +162,12 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#000' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--color-bg)' }}>
+      <div
+        className="scroll-progress-bar"
+        style={{ width: `${scrollProgress}%` }}
+        aria-hidden="true"
+      />
       <a className="skip-link" href="#main-content">
         {lang === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
       </a>

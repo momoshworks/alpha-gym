@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useScrollReveal } from '../utils/useScrollReveal';
 import {
   DIFFERENT_IMAGE,
   GALLERY_PHOTOS,
@@ -106,6 +107,7 @@ export function HeroCarousel({ onNavigate, lang = 'en' }) {
 
 export function ExploreSections({ onNavigate, lang = 'en' }) {
   const [active, setActive] = useState('legacy');
+  const { ref, visible } = useScrollReveal();
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
   const tabs = [
@@ -132,7 +134,11 @@ export function ExploreSections({ onNavigate, lang = 'en' }) {
   const current = tabs.find((tab) => tab.id === active) || tabs[0];
 
   return (
-    <section className="explore-section" aria-label="About Alpha Club">
+    <section
+      ref={ref}
+      className={`explore-section reveal-section ${visible ? 'reveal-section--visible' : ''}`}
+      aria-label="About Alpha Club"
+    >
       <div className="explore-inner">
         <div className="explore-head">
           <span className="explore-eyebrow">
@@ -293,8 +299,12 @@ export function TrainingSlideshow() {
 }
 
 export function ClubGallery({ lang = 'en' }) {
+  const { ref, visible } = useScrollReveal();
   return (
-    <section className="gallery-section">
+    <section
+      ref={ref}
+      className={`gallery-section reveal-section ${visible ? 'reveal-section--visible' : ''}`}
+    >
       <div className="gallery-inner">
         <div style={{ textAlign: 'center' }}>
           <h2 className="heading-yellow" style={{ fontSize: 'clamp(2rem, 3.6vw, 3rem)', marginBottom: 10 }}>
@@ -309,7 +319,13 @@ export function ClubGallery({ lang = 'en' }) {
 
         <div className="gallery-grid">
           {GALLERY_PHOTOS.map((item, idx) => (
-            <div key={`${item.caption}-${idx}`} className="gallery-item">
+            <div
+              key={`${item.caption}-${idx}`}
+              className="gallery-item"
+              style={{
+                transitionDelay: `${idx * 70}ms`,
+              }}
+            >
               <img
                 src={item.src}
                 alt={lang === 'ar' ? item.captionAr : item.caption}
@@ -328,6 +344,7 @@ export function ClubGallery({ lang = 'en' }) {
 }
 
 export function LegendsVideoSection({ lang = 'en' }) {
+  const { ref, visible } = useScrollReveal();
   const legends = [
     {
       name: lang === 'ar' ? 'روني كولمان' : 'RONNIE COLEMAN',
@@ -356,7 +373,10 @@ export function LegendsVideoSection({ lang = 'en' }) {
   ];
 
   return (
-    <section className="legends-section">
+    <section
+      ref={ref}
+      className={`legends-section reveal-section ${visible ? 'reveal-section--visible' : ''}`}
+    >
       <div className="legends-inner">
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
           <span
@@ -364,7 +384,7 @@ export function LegendsVideoSection({ lang = 'en' }) {
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: '0.18em',
-              color: '#FF4B5C',
+              color: '#F2848E',
               textTransform: 'uppercase',
             }}
           >
@@ -391,7 +411,7 @@ export function LegendsVideoSection({ lang = 'en' }) {
               paddingBottom: '56.25%',
               height: 0,
               overflow: 'hidden',
-              border: '1px solid rgba(225, 29, 46, 0.4)',
+              border: '1px solid rgba(224, 83, 96, 0.4)',
               background: '#000000',
             }}
           >
@@ -417,10 +437,10 @@ export function LegendsVideoSection({ lang = 'en' }) {
               <div
                 key={leg.name}
                 className="alpha-card"
-                style={{ padding: '20px 24px', borderLeft: '3px solid #E11D2E' }}
+                style={{ padding: '20px 24px', borderLeft: '3px solid #E05360' }}
               >
                 <div>
-                  <div style={{ fontSize: 12, color: '#FF4B5C', fontWeight: 700, marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, color: '#F2848E', fontWeight: 700, marginBottom: 4 }}>
                     {leg.title}
                   </div>
                   <h3 className="font-heading" style={{ fontSize: 22, marginBottom: 6 }}>
@@ -439,6 +459,7 @@ export function LegendsVideoSection({ lang = 'en' }) {
 
 export function TestimonialsSlider({ lang = 'en' }) {
   const [index, setIndex] = useState(0);
+  const { ref, visible } = useScrollReveal();
   const maxIndex = TESTIMONIALS.length - 1;
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
@@ -446,7 +467,10 @@ export function TestimonialsSlider({ lang = 'en' }) {
   const next = () => setIndex((i) => (i + 1) % TESTIMONIALS.length);
 
   return (
-    <section className="testimonials-section">
+    <section
+      ref={ref}
+      className={`testimonials-section reveal-section ${visible ? 'reveal-section--visible' : ''}`}
+    >
       <div className="testimonials-header" dir="rtl">
         <h2 className="heading-yellow" style={{ fontFamily: 'var(--font-arabic)', fontWeight: 800 }}>
           {t.testimonialsTitle}
