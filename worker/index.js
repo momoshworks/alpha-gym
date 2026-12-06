@@ -219,6 +219,33 @@ export default {
       }
 
       // ─── PUBLIC ROUTES ──────────────────────────────────────────────────────
+      const publicMediaMatch = path.match(/^\/media\/([^/]+)$/);
+      if (publicMediaMatch && (request.method === 'GET' || request.method === 'HEAD')) {
+        if (!env.MEDIA_BUCKET) {
+          return json(request, { error: 'Media bucket not configured' }, 503);
+        }
+        const key = decodeURIComponent(publicMediaMatch[1]);
+        const rangeHeader = request.headers.get('Range');
+        const object = await env.MEDIA_BUCKET.get(key, rangeHeader ? { range: request.headers } : undefined);
+        if (!object) {
+          return json(request, { error: 'Media not found' }, 404);
+        }
+        const headers = new Headers(corsHeaders(request));
+        object.writeHttpMetadata(headers);
+        headers.set('etag', object.httpEtag);
+        headers.set('Accept-Ranges', 'bytes');
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        if (object.range && 'offset' in object.range) {
+          const offset = object.range.offset || 0;
+          const length = object.range.length || object.size - offset;
+          headers.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${object.size}`);
+          headers.set('Content-Length', String(length));
+          return new Response(request.method === 'HEAD' ? null : object.body, { status: 206, headers });
+        }
+        headers.set('Content-Length', String(object.size));
+        return new Response(request.method === 'HEAD' ? null : object.body, { status: 200, headers });
+      }
+
       if (path === '/api/media' && request.method === 'GET') {
         const { results } = await env.DB.prepare(
           'SELECT id, title_ar as titleAr, title_en as titleEn, type, video_url_mp4 as videoUrlMp4, video_url_webm as videoUrlWebm, poster_url as posterUrl, sort_order as sortOrder, is_active as isActive FROM media WHERE is_active = 1 ORDER BY sort_order ASC, created_at ASC'
@@ -619,8 +646,10 @@ export default {
         await env.MEDIA_BUCKET.put(safeName, await file.arrayBuffer(), {
           httpMetadata: { contentType: file.type || 'video/mp4' },
         });
-        const base = env.R2_PUBLIC_URL ? String(env.R2_PUBLIC_URL).replace(/\/$/, '') : '';
-        return json(request, { ok: true, key: safeName, url: base ? `${base}/${safeName}` : safeName }, 201);
+        const base = env.R2_PUBLIC_URL
+          ? String(env.R2_PUBLIC_URL).replace(/\/$/, '')
+          : `${new URL(request.url).origin}/media`;
+        return json(request, { ok: true, key: safeName, url: `${base}/${safeName}` }, 201);
       }
 
       const mediaMatch = path.match(/^\/api\/admin\/media\/([^/]+)$/);
