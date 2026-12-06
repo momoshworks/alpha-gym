@@ -1,174 +1,128 @@
-import { useEffect, useState } from 'react';
-import { Globe, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { useState } from 'react';
+import { Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import AlphaLogo from './AlphaLogo';
-import { NAV_ITEMS } from '../data/alphaData';
+import { PUBLIC_NAV_ITEMS, TRANSLATIONS } from '../data/alphaData';
 
 export default function Header({
   activeRoute,
   onNavigate,
-  onOpenSearch,
-  onOpenAccount,
-  onOpenCart,
-  cartCount,
   lang,
   onToggleLang,
+  theme,
+  onToggleTheme,
 }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.ar;
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const handleNav = (id) => {
+  const goTo = (id) => {
     onNavigate(id);
-    setMobileMenuOpen(false);
+    setDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <>
-      <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
-        <div className="header-inner">
-          {/* Mobile Menu Trigger */}
-          <div className="header-mobile-left">
+      <header className="site-header">
+        <div className="container header-inner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               type="button"
-              className="header-icon-btn"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open menu"
+              className="icon-toggle-btn mobile-menu-btn"
+              onClick={() => setDrawerOpen(true)}
+              aria-label={t.menuOpen}
             >
-              <Menu size={22} />
+              <Menu size={20} />
+            </button>
+            <button
+              type="button"
+              className="header-brand"
+              onClick={() => goTo('home')}
+              aria-label={t.brand}
+            >
+              <AlphaLogo size={44} alt={t.brand} />
+              <span>{t.brand}</span>
             </button>
           </div>
 
-          {/* Centered Crest Logo */}
-          <div className="header-logo-wrap">
-            <button
-              type="button"
-              onClick={() => handleNav('home')}
-              aria-label="Alpha Egypt Home"
-              style={{ display: 'flex', alignItems: 'center', gap: 10 }}
-            >
-              <AlphaLogo size={50} />
-            </button>
-          </div>
-
-          {/* Right Utility Controls */}
-          <div className="header-actions">
-            <button
-              type="button"
-              className="header-icon-btn"
-              onClick={onToggleLang}
-              aria-label={
-                lang === 'ar' ? 'EN — Switch to English' : 'عربي — التبديل إلى العربية'
-              }
-              style={{
-                border: '1px solid rgba(45, 212, 191, 0.5)',
-                padding: '4px 10px',
-                fontSize: 12,
-                fontWeight: 700,
-                color: '#38BDF8',
-              }}
-            >
-              <Globe size={14} />
-              <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
-            </button>
-            <button
-              type="button"
-              className="header-icon-btn"
-              onClick={onOpenSearch}
-              aria-label="Search our site"
-              title="Search our site"
-            >
-              <Search size={19} />
-            </button>
-            <button
-              type="button"
-              className="header-icon-btn"
-              onClick={onOpenAccount}
-              aria-label="Member account"
-              title="Account"
-            >
-              <User size={19} />
-            </button>
-            <button
-              type="button"
-              className="header-icon-btn"
-              onClick={onOpenCart}
-              aria-label="Shopping bag"
-              title="Cart"
-            >
-              <ShoppingBag size={19} />
-              {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
-            </button>
-          </div>
-
-          {/* Desktop Centered Inline Menu */}
           <nav className="header-nav" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => (
+            {PUBLIC_NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNav(item.id)}
+                onClick={() => goTo(item.id)}
                 className={`header-nav-link ${
                   activeRoute === item.id ? 'header-nav-link--active' : ''
                 }`}
               >
-                {lang === 'ar' ? item.labelAr : item.label}
+                {lang === 'ar' ? item.labelAr : item.labelEn}
               </button>
             ))}
           </nav>
+
+          <div className="header-controls">
+            <button
+              type="button"
+              className="icon-toggle-btn"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
+              title={theme === 'dark' ? t.themeToLight : t.themeToDark}
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button
+              type="button"
+              className="icon-toggle-btn"
+              onClick={onToggleLang}
+              aria-label="Toggle language"
+            >
+              <Globe size={16} />
+              <span>{t.langSwitch}</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div
-          className="mobile-drawer-backdrop"
-          onClick={() => setMobileMenuOpen(false)}
-        >
+      {drawerOpen && (
+        <div className="mobile-drawer-backdrop" onClick={() => setDrawerOpen(false)}>
           <div
             className="mobile-drawer"
-            onClick={(e) => e.stopPropagation()}
             role="dialog"
-            aria-label="Mobile Navigation"
+            aria-modal="true"
+            aria-label={t.brand}
+            onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                borderBottom: '1px solid rgba(255,255,255,0.1)',
-                paddingBottom: 16,
+                paddingBottom: 12,
+                borderBottom: '1px solid var(--border)',
               }}
             >
-              <AlphaLogo size={42} />
+              <span style={{ fontWeight: 700 }}>{t.brand}</span>
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close menu"
+                className="icon-toggle-btn"
+                onClick={() => setDrawerOpen(false)}
+                aria-label={t.menuClose}
               >
-                <X size={22} />
+                <X size={18} />
               </button>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNav(item.id)}
-                  className={`header-nav-link ${
-                    activeRoute === item.id ? 'header-nav-link--active' : ''
-                  }`}
-                  style={{ textAlign: 'left', fontSize: 16 }}
-                >
-                  {lang === 'ar' ? item.labelAr : item.label}
-                </button>
-              ))}
-            </div>
+            {PUBLIC_NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => goTo(item.id)}
+                className={`header-nav-link ${
+                  activeRoute === item.id ? 'header-nav-link--active' : ''
+                }`}
+                style={{ justifyContent: 'flex-start' }}
+              >
+                {lang === 'ar' ? item.labelAr : item.labelEn}
+              </button>
+            ))}
           </div>
         </div>
       )}

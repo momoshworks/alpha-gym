@@ -11,8 +11,10 @@ import {
   Eye,
   EyeOff,
   Lock,
+  LogOut,
   Megaphone,
   MessageCircle,
+  Moon,
   PauseCircle,
   PlayCircle,
   Plus,
@@ -23,12 +25,18 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sun,
   Trash2,
   UserPlus,
+  Users,
+  Video,
   X,
   XCircle,
 } from 'lucide-react';
-import { BRANCHES, MEMBERSHIPS } from '../data/alphaData';
+import AlphaLogo from './AlphaLogo';
+import AdminRegistrantsTab from './AdminRegistrantsTab';
+import AdminVideosTab from './AdminVideosTab';
+import { GOAL_OPTIONS, GYM_CONFIG, MEMBERSHIPS, SOURCE_OPTIONS } from '../data/alphaData';
 import {
   addDaysISO,
   buildQrToken,
@@ -40,19 +48,24 @@ import {
   todayISO,
 } from '../utils/subscriptionUtils';
 import {
+  checkAdminSession,
+  checkApiHealth,
+  convertAdminRegistration,
+  fetchAdminOffers,
+  fetchAdminStats,
   fetchLogsFromCloud,
   fetchMembersFromCloud,
   fetchSignupsFromCloud,
   getSavedSignups,
-  isCloudDbConfigured,
+  loginAdmin,
+  logoutAdmin,
+  saveAdminOffers,
   saveLogToCloud,
   syncMembersToCloud,
 } from '../utils/cloudDb';
 
 const STORAGE_MEMBERS_KEY = 'alpha_gym_members_v3';
 const STORAGE_LOGS_KEY = 'alpha_gym_gate_logs_v1';
-const ADMIN_AUTH_KEY = 'alpha_admin_unlocked_v1';
-const ADMIN_PASSCODE = 'alpha2026';
 
 function QrPassModal({ member, onClose, onTestInScanner }) {
   const [qrUrl, setQrUrl] = useState('');
@@ -64,12 +77,9 @@ function QrPassModal({ member, onClose, onTestInScanner }) {
   useEffect(() => {
     if (!member) return;
     QRCode.toDataURL(token, {
-      width: 260,
+      width: 240,
       margin: 2,
-      color: {
-        dark: '#000000',
-        light: '#FFFFFF',
-      },
+      color: { dark: '#12151d', light: '#f8f9fc' },
     })
       .then((url) => setQrUrl(url))
       .catch(() => setQrUrl(''));
@@ -87,43 +97,41 @@ function QrPassModal({ member, onClose, onTestInScanner }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div
         className="modal-box"
-        style={{ maxWidth: 440, textAlign: 'center' }}
+        style={{ maxWidth: 420, textAlign: 'center' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close QR modal">
-          <X size={20} />
+        <button
+          type="button"
+          className="icon-toggle-btn"
+          onClick={onClose}
+          aria-label="Close QR modal"
+          style={{ position: 'absolute', top: 14, insetInlineEnd: 14, minWidth: 40, minHeight: 40 }}
+        >
+          <X size={18} />
         </button>
 
-        <div
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: '0.16em',
-            color: '#38BDF8',
-            marginBottom: 6,
-          }}
-        >
-          ALPHA DIGITAL ACCESS PASS · 1 MONTH
+        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent)', marginBottom: 4 }}>
+          بطاقة دخول النادي · 1 شهر
         </div>
-        <h3 className="font-heading" style={{ fontSize: 26, marginBottom: 4 }}>
-          {member.name}
-        </h3>
-        <p style={{ fontSize: 13, color: '#9c9c9c', marginBottom: 18 }}>
+        <h3 style={{ fontSize: '1.35rem', fontWeight: 700, marginBottom: 4 }}>{member.name}</h3>
+        <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>
           {member.id} · {member.branch}
         </p>
 
         <div
           style={{
             display: 'inline-block',
-            padding: 12,
-            background: '#2DD4BF',
+            padding: 10,
+            borderRadius: 'var(--radius-md)',
+            background: '#f8f9fc',
+            border: '2px solid var(--border)',
             marginBottom: 16,
           }}
         >
           {qrUrl ? (
-            <img src={qrUrl} alt={`QR Code for ${member.name}`} width={220} height={220} />
+            <img src={qrUrl} alt={`QR Code for ${member.name}`} width={210} height={210} />
           ) : (
-            <div style={{ width: 220, height: 220, display: 'grid', placeItems: 'center', color: '#000' }}>
+            <div style={{ width: 210, height: 210, display: 'grid', placeItems: 'center' }}>
               Generating QR...
             </div>
           )}
@@ -131,39 +139,35 @@ function QrPassModal({ member, onClose, onTestInScanner }) {
 
         <div
           style={{
-            background: '#1a1a1a',
+            background: 'var(--surface-2)',
             padding: '12px 14px',
+            borderRadius: 'var(--radius-sm)',
             marginBottom: 16,
             fontSize: 13,
-            textAlign: 'left',
-            border: '1px solid rgba(255,255,255,0.08)',
+            textAlign: 'start',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ color: '#9c9c9c' }}>Start Date:</span>
+            <span style={{ color: 'var(--text-muted)' }}>تاريخ البدء:</span>
             <span>{member.startDate}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ color: '#9c9c9c' }}>Valid Until:</span>
-            <span style={{ color: '#38BDF8', fontWeight: 600 }}>{member.endDate}</span>
+            <span style={{ color: 'var(--text-muted)' }}>ساري حتى:</span>
+            <strong>{member.endDate}</strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: '#9c9c9c' }}>Status:</span>
-            <span style={{ fontWeight: 700 }}>{state.label}</span>
+            <span style={{ color: 'var(--text-muted)' }}>الحالة:</span>
+            <strong>{state.label}</strong>
           </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-          <button type="button" onClick={handleCopy} className="btn-sharp btn-sharp--outline">
-            <Copy size={15} /> {copied ? 'COPIED!' : 'COPY TOKEN'}
+          <button type="button" onClick={handleCopy} className="btn btn-outline btn-sm">
+            <Copy size={15} /> {copied ? 'تم النسخ' : 'نسخ التوكن'}
           </button>
           {qrUrl && (
-            <a
-              href={qrUrl}
-              download={`${member.id}-alpha-qr.png`}
-              className="btn-sharp btn-sharp--white"
-            >
-              <Download size={15} /> SAVE PNG
+            <a href={qrUrl} download={`${member.id}-alpha-qr.png`} className="btn btn-surface btn-sm">
+              <Download size={15} /> حفظ PNG
             </a>
           )}
         </div>
@@ -171,32 +175,29 @@ function QrPassModal({ member, onClose, onTestInScanner }) {
         <button
           type="button"
           onClick={() => onTestInScanner(token)}
-          className="btn-sharp btn-sharp--yellow"
+          className="btn btn-primary"
           style={{ width: '100%' }}
         >
-          <ScanLine size={16} /> TEST IN GATE MONITOR
+          <ScanLine size={16} /> تجربة في قارئ البوابة
         </button>
       </div>
     </div>
   );
 }
 
-export default function AdminDashboard({ offers = [], onUpdateOffers }) {
-  const [isUnlocked, setIsUnlocked] = useState(() => {
-    try {
-      return sessionStorage.getItem(ADMIN_AUTH_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+export default function AdminDashboard({
+  offers = [],
+  onUpdateOffers,
+  theme = 'dark',
+  onToggleTheme,
+}) {
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [apiOnline, setApiOnline] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
-  const [newOfferBadge, setNewOfferBadge] = useState('🔥 عرض خاص');
-  const [newOfferText, setNewOfferText] = useState('');
-  const [editingOfferId, setEditingOfferId] = useState(null);
-  const [editingOfferBadge, setEditingOfferBadge] = useState('');
-  const [editingOfferText, setEditingOfferText] = useState('');
+  const [submittingLogin, setSubmittingLogin] = useState(false);
 
   const [members, setMembers] = useState(() => {
     try {
@@ -216,26 +217,34 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
     }
   });
 
-  const [activeTab, setActiveTab] = useState('members'); // 'members' | 'analytics' | 'gate'
+  const [activeTab, setActiveTab] = useState('members');
   const [waSentIds, setWaSentIds] = useState([]);
   const [cloudSignups, setCloudSignups] = useState(() => getSavedSignups());
+  const [regStats, setRegStats] = useState(null);
+  const [newRegCount, setNewRegCount] = useState(0);
+  const [convertingRegId, setConvertingRegId] = useState(null);
   const cloudHydratedRef = useRef(false);
+
+  const [newOfferBadge, setNewOfferBadge] = useState('عرض خاص');
+  const [newOfferText, setNewOfferText] = useState('');
+  const [editingOfferId, setEditingOfferId] = useState(null);
+  const [editingOfferBadge, setEditingOfferBadge] = useState('');
+  const [editingOfferText, setEditingOfferText] = useState('');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [qrMember, setQrMember] = useState(null);
 
-  // Add Member Form
   const [newMember, setNewMember] = useState({
     name: '',
     phone: '',
     email: '',
-    branch: BRANCHES[0].name,
-    plan: `${MEMBERSHIPS[0].name} (${MEMBERSHIPS[0].price} EGP)`,
+    branch: GYM_CONFIG.addressAr,
+    plan: `${MEMBERSHIPS[0].nameAr} (${MEMBERSHIPS[0].price} EGP)`,
     startDate: todayISO(),
   });
 
-  // Gate Scanner State
   const [scanInput, setScanInput] = useState('');
   const [lastScanResult, setLastScanResult] = useState(null);
   const [cameraActive, setCameraActive] = useState(false);
@@ -243,15 +252,36 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const scanHandlerRef = useRef(null);
+  const onUpdateOffersRef = useRef(onUpdateOffers);
+  useEffect(() => {
+    onUpdateOffersRef.current = onUpdateOffers;
+  }, [onUpdateOffers]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function initAuthAndHealth() {
+      const [healthy, authed] = await Promise.all([checkApiHealth(), checkAdminSession()]);
+      if (cancelled) return;
+      setApiOnline(healthy);
+      setIsUnlocked(authed);
+      setCheckingSession(false);
+    }
+    initAuthAndHealth();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isUnlocked) return;
     let cancelled = false;
     async function hydrateFromCloud() {
-      const [remoteMembers, remoteSignups, remoteLogs] = await Promise.all([
+      const [remoteMembers, remoteSignups, remoteLogs, remoteStats, remoteOffers] = await Promise.all([
         fetchMembersFromCloud(),
         fetchSignupsFromCloud(),
         fetchLogsFromCloud(),
+        fetchAdminStats(),
+        fetchAdminOffers(),
       ]);
       if (cancelled) return;
       if (remoteMembers) {
@@ -264,6 +294,13 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
       }
       if (remoteSignups) setCloudSignups(remoteSignups);
       if (remoteLogs && remoteLogs.length > 0) setGateLogs(remoteLogs);
+      if (remoteStats?.registrations) {
+        setRegStats(remoteStats.registrations);
+        setNewRegCount(remoteStats.registrations.newCount || 0);
+      }
+      if (remoteOffers && onUpdateOffersRef.current) {
+        onUpdateOffersRef.current(remoteOffers);
+      }
       cloudHydratedRef.current = true;
     }
     hydrateFromCloud();
@@ -283,7 +320,6 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
     localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(gateLogs));
   }, [gateLogs]);
 
-  // Stop camera on unmount or tab switch
   useEffect(() => {
     if (!cameraActive || activeTab !== 'gate') {
       if (streamRef.current) {
@@ -330,14 +366,10 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
           };
           rafId = requestAnimationFrame(scanLoop);
         } else {
-          setCameraError(
-            'Camera stream active. Browser BarcodeDetector API not available—use the QR input box below.'
-          );
+          setCameraError('الكاميرا تعمل. يرجى استخدام حقل إدخال الكود بالأسفل.');
         }
       } catch {
-        setCameraError(
-          'No camera detected or permission denied. Use the QR Token input or Quick-Simulate buttons below.'
-        );
+        setCameraError('تعذر تشغيل الكاميرا. يمكنك استخدام حقل الكود أو أزرار المحاكاة.');
         setCameraActive(false);
       }
     }
@@ -371,7 +403,9 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
   );
 
   const planBreakdown = MEMBERSHIPS.map((plan) => {
-    const planMembers = enrichedMembers.filter((m) => m.plan.includes(plan.name));
+    const planMembers = enrichedMembers.filter(
+      (m) => m.plan.includes(plan.nameEn) || m.plan.includes(plan.nameAr) || Number(m.price) === plan.price
+    );
     const revenue = planMembers.reduce((sum, m) => sum + (m.totalPaid ?? m.price ?? plan.price), 0);
     return {
       ...plan,
@@ -390,22 +424,22 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
       !q ||
       m.name.toLowerCase().includes(q) ||
       m.id.toLowerCase().includes(q) ||
-      m.branch.toLowerCase().includes(q) ||
       m.phone.toLowerCase().includes(q);
     const matchesFilter = statusFilter === 'all' || m.subState.status === statusFilter;
     return matchesSearch && matchesFilter;
   });
 
-  const handleAddMember = (e) => {
+  const handleAddMember = async (e) => {
     e.preventDefault();
     const nextNum = 1001 + members.length + Math.floor(Math.random() * 50);
     const start = newMember.startDate || todayISO();
-    const end = addDaysISO(start, 30); // 1 month subscription
-    const matchedPlan = MEMBERSHIPS.find((p) =>
-      newMember.plan.includes(p.name)
+    const end = addDaysISO(start, 30);
+    const matchedPlan = MEMBERSHIPS.find(
+      (p) => newMember.plan.includes(p.nameAr) || newMember.plan.includes(String(p.price))
     );
     const planPrice = matchedPlan ? matchedPlan.price : 200;
-    const created = {
+
+    let created = {
       id: `ALP-${nextNum}`,
       name: newMember.name.trim(),
       phone: newMember.phone.trim(),
@@ -420,14 +454,37 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
       frozenAt: null,
       totalFrozenDays: 0,
     };
+
+    if (convertingRegId) {
+      const conv = await convertAdminRegistration(convertingRegId, {
+        memberId: created.id,
+        name: created.name,
+        phone: created.phone,
+        branch: created.branch,
+        plan: created.plan,
+        price: created.price,
+        startDate: created.startDate,
+        endDate: created.endDate,
+      });
+      if (conv?.member) {
+        created = conv.member;
+      }
+      setConvertingRegId(null);
+      const st = await fetchAdminStats();
+      if (st?.registrations) {
+        setRegStats(st.registrations);
+        setNewRegCount(st.registrations.newCount || 0);
+      }
+    }
+
     setMembers((prev) => [created, ...prev]);
     setShowAddModal(false);
     setNewMember({
       name: '',
       phone: '',
       email: '',
-      branch: BRANCHES[0].name,
-      plan: `${MEMBERSHIPS[0].name} (${MEMBERSHIPS[0].price} EGP)`,
+      branch: GYM_CONFIG.addressAr,
+      plan: `${MEMBERSHIPS[0].nameAr} (${MEMBERSHIPS[0].price} EGP)`,
       startDate: todayISO(),
     });
   };
@@ -457,14 +514,8 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
       prev.map((m) => {
         if (m.id !== id) return m;
         if (!m.isFrozen) {
-          // Freeze subscription now
-          return {
-            ...m,
-            isFrozen: true,
-            frozenAt: today,
-          };
+          return { ...m, isFrozen: true, frozenAt: today };
         }
-        // Resume subscription & extend endDate by frozen duration
         const pausedDays = Math.max(0, diffDaysISO(m.frozenAt || today, today));
         return {
           ...m,
@@ -477,16 +528,15 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
     );
   };
 
-  const handleResetDemo = () => {
-    const fresh = createSeedMembers();
-    setMembers(fresh);
-    setGateLogs([]);
-    setLastScanResult(null);
-  };
-
   const handleDeleteMember = (id) => {
     setMembers((prev) => prev.filter((m) => m.id !== id));
     if (qrMember?.id === id) setQrMember(null);
+  };
+
+  const handleResetDemo = () => {
+    setMembers(createSeedMembers());
+    setGateLogs([]);
+    setLastScanResult(null);
   };
 
   const appendGateLog = (entry) => {
@@ -505,21 +555,20 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
     const found = members.find((m) => m.id.toLowerCase() === (memberId || '').toLowerCase());
 
     if (!found) {
-      const result = {
+      setLastScanResult({
         granted: false,
         status: 'invalid',
-        title: 'ACCESS DENIED — INVALID QR',
-        reason: `Unrecognized pass token: "${rawToken}"`,
+        title: 'دخول مرفوض — كود غير صالح',
+        reason: `الكود غير مسجل: "${rawToken}"`,
         member: null,
         timestamp,
-      };
-      setLastScanResult(result);
+      });
       appendGateLog({
         id: Date.now(),
         time: timestamp,
         memberName: 'Unknown Pass',
         memberId: rawToken || '—',
-        branch: 'Main Gate',
+        branch: GYM_CONFIG.addressAr,
         granted: false,
         reason: 'Invalid QR code',
       });
@@ -529,16 +578,15 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
     const state = computeSubscriptionState(found);
 
     if (state.status === 'frozen') {
-      const result = {
+      setLastScanResult({
         granted: false,
         status: 'frozen',
-        title: 'ACCESS DENIED — SUBSCRIPTION FROZEN',
-        reason: `Frozen since ${found.frozenAt}. Resume subscription to grant entry.`,
+        title: 'دخول مرفوض — الاشتراك مجمد',
+        reason: `مجمد منذ ${found.frozenAt}. قم باستكمال الاشتراك للسماح بالدخول.`,
         member: found,
         subState: state,
         timestamp,
-      };
-      setLastScanResult(result);
+      });
       appendGateLog({
         id: Date.now(),
         time: timestamp,
@@ -546,22 +594,21 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
         memberId: found.id,
         branch: found.branch,
         granted: false,
-        reason: 'Subscription frozen',
+        reason: 'Frozen',
       });
       return;
     }
 
     if (state.status === 'expired') {
-      const result = {
+      setLastScanResult({
         granted: false,
         status: 'expired',
-        title: 'ACCESS DENIED — SUBSCRIPTION EXPIRED',
-        reason: `Expired on ${found.endDate}. Renewal required at reception.`,
+        title: 'دخول مرفوض — الاشتراك منتهي',
+        reason: `انتهى في ${found.endDate}. يرجى التجديد.`,
         member: found,
         subState: state,
         timestamp,
-      };
-      setLastScanResult(result);
+      });
       appendGateLog({
         id: Date.now(),
         time: timestamp,
@@ -574,18 +621,17 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
       return;
     }
 
-    const result = {
+    setLastScanResult({
       granted: true,
       status: state.status,
-      title: 'ACCESS GRANTED — WELCOME TO ALPHA',
+      title: 'تم السماح بالدخول — أهلاً بك في ألفا',
       reason: state.isExpiringSoon
-        ? `Reminder: Subscription expires in ${state.daysRemaining} day(s) (${found.endDate}).`
-        : `${state.daysRemaining} days remaining (Valid until ${found.endDate}).`,
+        ? `تنبيه: ينتهي الاشتراك خلال ${state.daysRemaining} يوم (${found.endDate}).`
+        : `متبقي ${state.daysRemaining} يوم (ساري حتى ${found.endDate}).`,
       member: found,
       subState: state,
       timestamp,
-    };
-    setLastScanResult(result);
+    });
     appendGateLog({
       id: Date.now(),
       time: timestamp,
@@ -601,279 +647,275 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
     scanHandlerRef.current = handleScanToken;
   });
 
-  const getStatusBadgeStyle = (status) => {
+  const getStatusClass = (status) => {
     switch (status) {
       case 'expiring_soon':
-        return { background: '#2DD4BF', color: '#FFFFFF' };
+        return 'status-pill status-pill--expiring';
       case 'frozen':
-        return { background: '#2563EB', color: '#FFFFFF' };
+        return 'status-pill status-pill--frozen';
       case 'expired':
-        return { background: '#7F1D1D', color: '#FFFFFF' };
+        return 'status-pill status-pill--expired';
       default:
-        return { background: '#16A34A', color: '#FFFFFF' };
+        return 'status-pill status-pill--active';
     }
   };
 
-  const handleUnlock = (e) => {
+  const handleUnlock = async (e) => {
     e.preventDefault();
-    const cleaned = passwordInput.trim().toLowerCase();
-    if (cleaned === ADMIN_PASSCODE) {
+    setSubmittingLogin(true);
+    setPasswordError('');
+    const res = await loginAdmin(passwordInput.trim());
+    setSubmittingLogin(false);
+    if (res.ok) {
       setIsUnlocked(true);
-      setPasswordError('');
       setPasswordInput('');
-      try {
-        sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
-      } catch {
-        // Ignore storage error
-      }
+    } else if (res.status === 429) {
+      setPasswordError('تم تجاوز عدد المحاولات. يرجى الانتظار 15 دقيقة.');
+    } else if (res.status === 503) {
+      setPasswordError('أسرار الدخول غير مهيأة على الخادم (wrangler secret put).');
     } else {
-      setPasswordError(
-        'كلمة المرور غير صحيحة (تأكد من لغة الكيبورد الإنجليزية — كلمة المرور: alpha2026)'
-      );
+      setPasswordError('كلمة المرور غير صحيحة.');
     }
   };
 
-  const handleLock = () => {
-    setIsUnlocked(false);
+  const handleLogout = async () => {
     setCameraActive(false);
-    try {
-      sessionStorage.removeItem(ADMIN_AUTH_KEY);
-    } catch {
-      // Ignore storage error
-    }
+    await logoutAdmin();
+    setIsUnlocked(false);
   };
+
+  if (checkingSession) {
+    return (
+      <div className="admin-shell" style={{ display: 'grid', placeItems: 'center' }}>
+        <p style={{ color: 'var(--text-muted)' }}>جاري التحقق من الجلسة...</p>
+      </div>
+    );
+  }
 
   if (!isUnlocked) {
     return (
-      <>
-        <section className="subpage-hero" style={{ paddingBottom: 48 }}>
-          <h1 className="heading-yellow">ADMIN ACCESS</h1>
-          <p>
-            This area is restricted to Alpha Club management. Enter the administrator password to
-            manage subscriptions, QR passes, and gate monitoring.
-          </p>
-        </section>
-
-        <section className="subpage-body" style={{ paddingTop: 40, paddingBottom: 96 }}>
-          <div className="alpha-card" style={{ maxWidth: 420, margin: '0 auto' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#38BDF8' }}>
-              <Lock size={22} />
-              <h2 className="heading-yellow" style={{ fontSize: 22 }}>
-                ENTER ADMIN PASSWORD
-              </h2>
+      <div className="admin-shell" style={{ display: 'grid', placeItems: 'center', padding: 20 }}>
+        <div className="card" style={{ maxWidth: 420, width: '100%' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <AlphaLogo size={38} alt="Alpha Club" />
+              <h1 style={{ fontSize: '1.25rem', fontWeight: 700 }}>دخول الإدارة</h1>
             </div>
-
-            <form onSubmit={handleUnlock}>
-              <div className="form-field" style={{ position: 'relative' }}>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  autoFocus
-                  className="form-input"
-                  style={{ paddingRight: 44 }}
-                  placeholder="Admin password (alpha2026)"
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    color: '#9c9c9c',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-              {passwordError && (
-                <p style={{ color: '#F87171', fontSize: 13, marginBottom: 12 }}>{passwordError}</p>
-              )}
-              <button type="submit" className="btn-sharp btn-sharp--yellow" style={{ width: '100%' }}>
-                UNLOCK ADMIN PORTAL
-              </button>
-              <p style={{ fontSize: 12, color: '#9c9c9c', marginTop: 12, textAlign: 'center' }}>
-                Default passcode: <strong style={{ color: '#38BDF8' }}>alpha2026</strong>
-              </p>
-            </form>
+            <button
+              type="button"
+              className="icon-toggle-btn"
+              onClick={onToggleTheme}
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
           </div>
-        </section>
-      </>
+
+          <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>
+            أدخل كلمة مرور الإدارة للوصول إلى الاشتراكات، التحليلات، وبوابة الـ QR.
+          </p>
+
+          <form onSubmit={handleUnlock}>
+            <div className="form-field" style={{ position: 'relative' }}>
+              <label className="form-label" htmlFor="admin-password">
+                كلمة المرور
+              </label>
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoFocus
+                className="form-input"
+                style={{ paddingInlineEnd: 46 }}
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  position: 'absolute',
+                  insetInlineEnd: 10,
+                  bottom: 10,
+                  color: 'var(--text-muted)',
+                  minWidth: 28,
+                  minHeight: 28,
+                }}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {passwordError && (
+              <p style={{ color: 'var(--danger)', fontSize: 13, marginBottom: 12 }}>
+                {passwordError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={submittingLogin}
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+            >
+              <Lock size={16} />
+              <span>{submittingLogin ? 'جاري التحقق...' : 'تسجيل الدخول'}</span>
+            </button>
+          </form>
+        </div>
+      </div>
     );
   }
 
   return (
-    <>
-      <section className="subpage-hero" style={{ paddingBottom: 40 }}>
-        <h1 className="heading-yellow">ALPHA ADMIN &amp; GATE CONTROL</h1>
-        <p>
-          Manage 1-month memberships, 3-day expiry alerts, subscription freezes, unique QR passes,
-          and live gym entry monitoring.
-        </p>
+    <div className="admin-shell">
+      <header className="admin-topbar">
+        <div className="container admin-topbar-inner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <AlphaLogo size={36} alt="Alpha Club Admin" />
+            <span style={{ fontWeight: 700, fontSize: 15 }}>إدارة نادي ألفا</span>
+            <span
+              className="status-dot"
+              title={apiOnline ? 'Online' : 'Offline'}
+              aria-label={apiOnline ? 'Online' : 'Offline'}
+              style={{ background: apiOnline ? 'var(--success)' : 'var(--text-muted)' }}
+            />
+          </div>
 
-        {/* Sub-navigation Tabs */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 12,
-            marginTop: 28,
-            flexWrap: 'wrap',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setActiveTab('members')}
-            className={`btn-sharp ${
-              activeTab === 'members' ? 'btn-sharp--yellow' : 'btn-sharp--outline'
-            }`}
-          >
-            <UserPlus size={16} /> MEMBERS &amp; SUBSCRIPTIONS
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('analytics')}
-            className={`btn-sharp ${
-              activeTab === 'analytics' ? 'btn-sharp--yellow' : 'btn-sharp--outline'
-            }`}
-          >
-            <BarChart3 size={16} /> INCOME &amp; ANALYTICS
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('offers')}
-            className={`btn-sharp ${
-              activeTab === 'offers' ? 'btn-sharp--yellow' : 'btn-sharp--outline'
-            }`}
-          >
-            <Megaphone size={16} /> OFFERS &amp; NEWS BAR
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('gate')}
-            className={`btn-sharp ${
-              activeTab === 'gate' ? 'btn-sharp--yellow' : 'btn-sharp--outline'
-            }`}
-          >
-            <ScanLine size={16} /> GATE ENTRY MONITOR (QR)
-          </button>
-          <button
-            type="button"
-            onClick={handleLock}
-            className="btn-sharp btn-sharp--outline"
-            title="Lock Admin Portal"
-          >
-            <Lock size={15} /> LOCK
-          </button>
+          <nav className="admin-tabs" aria-label="Admin sections">
+            <button
+              type="button"
+              onClick={() => setActiveTab('members')}
+              className={`btn btn-sm ${activeTab === 'members' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <UserPlus size={15} /> الأعضاء والاشتراكات
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('registrants')}
+              className={`btn btn-sm ${activeTab === 'registrants' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <Users size={15} /> المسجلون
+              {newRegCount > 0 && (
+                <span
+                  style={{
+                    background: activeTab === 'registrants' ? 'var(--bg)' : 'var(--accent)',
+                    color: activeTab === 'registrants' ? 'var(--text)' : 'var(--on-accent)',
+                    borderRadius: 999,
+                    padding: '1px 7px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}
+                >
+                  {newRegCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('analytics')}
+              className={`btn btn-sm ${activeTab === 'analytics' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <BarChart3 size={15} /> الدخل والتحليلات
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('videos')}
+              className={`btn btn-sm ${activeTab === 'videos' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <Video size={15} /> الفيديوهات
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('offers')}
+              className={`btn btn-sm ${activeTab === 'offers' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <Megaphone size={15} /> العروض
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('gate')}
+              className={`btn btn-sm ${activeTab === 'gate' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <ScanLine size={15} /> بوابة الـ QR
+            </button>
+          </nav>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="icon-toggle-btn"
+              onClick={onToggleTheme}
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <button type="button" onClick={handleLogout} className="btn btn-outline btn-sm">
+              <LogOut size={15} /> خروج
+            </button>
+          </div>
         </div>
+      </header>
 
-        <div style={{ marginTop: 16, fontSize: 12, color: '#9ca3af' }}>
-          Database:{' '}
-          <strong style={{ color: isCloudDbConfigured() ? '#4ADE80' : '#2DD4BF' }}>
-            {isCloudDbConfigured() ? 'Cloudflare D1 Connected' : 'Local Persistent DB Active'}
-          </strong>{' '}
-          · Saved Registrations: <strong>{cloudSignups.length}</strong>
-        </div>
-      </section>
-
-      <section className="subpage-body" style={{ paddingTop: 36 }}>
-        {/* KPI Summary Row */}
+      <main className="container" style={{ paddingBlock: 28 }}>
+        {/* KPI Cards */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-            gap: 16,
-            marginBottom: 28,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gap: 14,
+            marginBottom: 24,
           }}
         >
-          <div className="alpha-card" style={{ padding: 20, borderColor: 'rgba(22, 163, 74, 0.5)' }}>
-            <span style={{ fontSize: 12, color: '#4ADE80', textTransform: 'uppercase' }}>
-              Total Income
-            </span>
-            <strong className="font-heading" style={{ fontSize: 30, color: '#4ADE80' }}>
-              {totalIncome.toLocaleString()} EGP
+          <div className="card" style={{ padding: 18 }}>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>إجمالي الدخل</span>
+            <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>
+              {totalIncome.toLocaleString()} ج.م
             </strong>
           </div>
-          <div className="alpha-card" style={{ padding: 20 }}>
-            <span style={{ fontSize: 12, color: '#9c9c9c', textTransform: 'uppercase' }}>
-              Total Members
-            </span>
-            <strong className="font-heading" style={{ fontSize: 32, color: '#FFFFFF' }}>
-              {members.length}
-            </strong>
+          <div className="card" style={{ padding: 18 }}>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>إجمالي الأعضاء</span>
+            <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>{members.length}</strong>
           </div>
-          <div className="alpha-card" style={{ padding: 20 }}>
-            <span style={{ fontSize: 12, color: '#9c9c9c', textTransform: 'uppercase' }}>
-              Active Passes
-            </span>
-            <strong className="font-heading" style={{ fontSize: 32, color: '#16A34A' }}>
-              {activeCount}
-            </strong>
+          <div className="card" style={{ padding: 18 }}>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>الاشتراكات السارية</span>
+            <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>{activeCount}</strong>
           </div>
-          <div
-            className="alpha-card"
-            style={{
-              padding: 20,
-              borderColor: expiringSoonMembers.length > 0 ? '#2DD4BF' : undefined,
-            }}
-          >
-            <span style={{ fontSize: 12, color: '#38BDF8', textTransform: 'uppercase' }}>
-              Expiring ≤ 3 Days
-            </span>
-            <strong className="font-heading" style={{ fontSize: 32, color: '#38BDF8' }}>
+          <div className="card" style={{ padding: 18 }}>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>ينتهي خلال 3 أيام</span>
+            <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>
               {expiringSoonMembers.length}
             </strong>
           </div>
-          <div className="alpha-card" style={{ padding: 20 }}>
-            <span style={{ fontSize: 12, color: '#9c9c9c', textTransform: 'uppercase' }}>
-              Frozen / Paused
-            </span>
-            <strong className="font-heading" style={{ fontSize: 32, color: '#60A5FA' }}>
-              {frozenCount}
-            </strong>
-          </div>
-          <div className="alpha-card" style={{ padding: 20 }}>
-            <span style={{ fontSize: 12, color: '#9c9c9c', textTransform: 'uppercase' }}>
-              Gate Scans Logged
-            </span>
-            <strong className="font-heading" style={{ fontSize: 32, color: '#FFFFFF' }}>
-              {gateLogs.length}
+          <div className="card" style={{ padding: 18 }}>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>المسجلون</span>
+            <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>
+              {regStats ? regStats.total : cloudSignups.length}
             </strong>
           </div>
         </div>
 
-        {/* 3-Day Expiry Alert Banner */}
+        {/* 3-Day Expiration Alert */}
         {expiringSoonMembers.length > 0 && (
           <div
+            className="card"
             style={{
-              background: 'rgba(45, 212, 191, 0.1)',
-              border: '1px solid #2DD4BF',
-              padding: '20px 24px',
-              marginBottom: 28,
+              borderColor: 'var(--warning)',
+              marginBottom: 24,
+              padding: 18,
             }}
           >
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
-                color: '#38BDF8',
+                gap: 8,
+                color: 'var(--warning)',
                 fontWeight: 700,
                 fontSize: 15,
-                marginBottom: 12,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
               }}
             >
-              <AlertTriangle size={20} />
-              3-Day Expiration Alert ({expiringSoonMembers.length}{' '}
-              {expiringSoonMembers.length === 1 ? 'member' : 'members'} expiring within 3 days)
+              <AlertTriangle size={18} />
+              <span>تنبيه انتهاء الاشتراك خلال 3 أيام ({expiringSoonMembers.length})</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {expiringSoonMembers.map((m) => (
@@ -884,22 +926,16 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                     flexWrap: 'wrap',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: 12,
-                    background: '#141416',
+                    gap: 10,
                     padding: '10px 14px',
-                    border: '1px solid rgba(45, 212, 191,0.25)',
+                    background: 'var(--surface-2)',
+                    borderRadius: 'var(--radius-sm)',
                   }}
                 >
-                  <div>
-                    <strong style={{ color: '#FFFFFF' }}>{m.name}</strong>{' '}
-                    <span style={{ color: '#9c9c9c', fontSize: 13 }}>
-                      ({m.id} · {m.branch}) — Ends {m.endDate} (
-                      <strong style={{ color: '#38BDF8' }}>
-                        {m.subState.daysRemaining === 0
-                          ? 'Today'
-                          : `${m.subState.daysRemaining} day(s) left`}
-                      </strong>
-                      )
+                  <div style={{ fontSize: 14 }}>
+                    <strong>{m.name}</strong>{' '}
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      ({m.id}) — ينتهي {m.endDate} (متبقي {m.subState.daysRemaining} يوم)
                     </span>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -908,24 +944,17 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => markWaSent(m.id)}
-                      className="btn-sharp"
-                      style={{
-                        padding: '8px 14px',
-                        fontSize: 11,
-                        background: '#25D366',
-                        color: '#000000',
-                      }}
+                      className="btn btn-outline btn-sm"
                     >
-                      <MessageCircle size={13} />{' '}
-                      {waSentIds.includes(m.id) ? 'WHATSAPP SENT ✓' : 'WHATSAPP ALERT'}
+                      <MessageCircle size={14} />{' '}
+                      {waSentIds.includes(m.id) ? 'تم الإرسال ✓' : 'تنبيه واتساب'}
                     </a>
                     <button
                       type="button"
                       onClick={() => handleRenewMember(m.id)}
-                      className="btn-sharp btn-sharp--yellow"
-                      style={{ padding: '8px 16px', fontSize: 11 }}
+                      className="btn btn-primary btn-sm"
                     >
-                      <RefreshCw size={13} /> RENEW +1 MONTH
+                      <RefreshCw size={14} /> تجديد شهر
                     </button>
                   </div>
                 </div>
@@ -934,235 +963,174 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
           </div>
         )}
 
-        {/* TAB 1: MEMBERS & SUBSCRIPTIONS */}
+        {/* TAB 1: MEMBERS */}
         {activeTab === 'members' && (
           <div>
-            {/* Toolbar */}
             <div
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                gap: 14,
-                marginBottom: 20,
+                gap: 12,
+                marginBottom: 16,
               }}
             >
-              <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: 380 }}>
+              <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 360 }}>
                 <Search
                   size={16}
                   style={{
                     position: 'absolute',
-                    left: 12,
+                    insetInlineStart: 12,
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: '#9c9c9c',
+                    color: 'var(--text-muted)',
                   }}
                 />
                 <input
                   type="text"
                   className="form-input"
-                  style={{ paddingLeft: 36 }}
-                  placeholder="Search name, ID, phone, or branch..."
+                  style={{ paddingInlineStart: 38 }}
+                  placeholder="بحث بالاسم، الكود، أو الموبايل..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {[
-                  { id: 'all', label: 'All' },
-                  { id: 'active', label: 'Active' },
-                  { id: 'expiring_soon', label: 'Expiring ≤3d' },
-                  { id: 'frozen', label: 'Frozen' },
-                  { id: 'expired', label: 'Expired' },
+                  { id: 'all', label: 'الكل' },
+                  { id: 'active', label: 'ساري' },
+                  { id: 'expiring_soon', label: 'ينتهي ≤3د' },
+                  { id: 'frozen', label: 'مجمد' },
+                  { id: 'expired', label: 'منتهي' },
                 ].map((f) => (
                   <button
                     key={f.id}
                     type="button"
                     onClick={() => setStatusFilter(f.id)}
-                    className={`btn-sharp ${
-                      statusFilter === f.id ? 'btn-sharp--white' : 'btn-sharp--outline'
-                    }`}
-                    style={{ padding: '9px 14px', fontSize: 11 }}
+                    className={`btn btn-sm ${statusFilter === f.id ? 'btn-primary' : 'btn-outline'}`}
                   >
                     {f.label}
                   </button>
                 ))}
               </div>
 
-              <div style={{ display: 'flex', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
                 <button
                   type="button"
                   onClick={() => setShowAddModal(true)}
-                  className="btn-sharp btn-sharp--yellow"
-                  style={{ padding: '11px 18px' }}
+                  className="btn btn-primary btn-sm"
                 >
-                  <Plus size={16} /> NEW MEMBER
+                  <Plus size={15} /> إضافة عضو
                 </button>
                 <button
                   type="button"
                   onClick={handleResetDemo}
-                  className="btn-sharp btn-sharp--outline"
-                  style={{ padding: '11px 14px' }}
-                  title="Reset demo members"
+                  className="btn btn-outline btn-sm"
+                  aria-label="Reset demo data"
+                  title="Reset demo data"
                 >
                   <RotateCcw size={15} />
                 </button>
               </div>
             </div>
 
-            {/* Members Table */}
-            <div style={{ overflowX: 'auto', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <table
-                style={{
-                  width: '100%',
-                  borderCollapse: 'collapse',
-                  background: '#141416',
-                  fontSize: 14,
-                  textAlign: 'left',
-                }}
-              >
+            <div className="table-scroll">
+              <table className="data-table">
                 <thead>
-                  <tr
-                    style={{
-                      background: '#1d1d20',
-                      color: '#38BDF8',
-                      fontSize: 12,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                    }}
-                  >
-                    <th style={{ padding: '14px 16px' }}>Member</th>
-                    <th style={{ padding: '14px 16px' }}>Plan &amp; Price</th>
-                    <th style={{ padding: '14px 16px' }}>Start → End (1 Mo)</th>
-                    <th style={{ padding: '14px 16px' }}>Status</th>
-                    <th style={{ padding: '14px 16px' }}>Actions</th>
+                  <tr>
+                    <th>العضو</th>
+                    <th>الباقة والسعر</th>
+                    <th>البدء ← الانتهاء</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredMembers.map((m) => (
-                    <tr
-                      key={m.id}
-                      style={{
-                        borderTop: '1px solid rgba(255,255,255,0.07)',
-                      }}
-                    >
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 600, color: '#FFFFFF' }}>{m.name}</div>
-                        <div style={{ fontSize: 12, color: '#9c9c9c' }}>
+                    <tr key={m.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{m.name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                           {m.id} · {m.phone}
                         </div>
+                        {m.registrationSource && (
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                            مصدر التسجيل: {SOURCE_OPTIONS.find((s) => s.id === m.registrationSource)?.labelAr || m.registrationSource}
+                            {m.registrationDate ? ` · ${String(m.registrationDate).slice(0, 10)}` : ''}
+                          </div>
+                        )}
                       </td>
-                      <td style={{ padding: '14px 16px', fontSize: 13 }}>
-                        <div style={{ fontWeight: 700, color: '#38BDF8' }}>
-                          {m.price ?? 200} EGP
+                      <td>
+                        <div style={{ fontWeight: 700, color: 'var(--accent)' }}>
+                          {m.price ?? 200} ج.م
                         </div>
-                        <div style={{ fontSize: 12, color: '#d4d4d8' }}>{m.plan}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{m.plan}</div>
                       </td>
-                      <td style={{ padding: '14px 16px' }}>
+                      <td>
                         <div>
-                          {m.startDate} → <strong style={{ color: '#38BDF8' }}>{m.endDate}</strong>
+                          {m.startDate} ← <strong>{m.endDate}</strong>
                         </div>
-                        <div style={{ fontSize: 12, color: '#9c9c9c' }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                           {m.isFrozen
-                            ? `Frozen since ${m.frozenAt} (${m.subState.daysRemaining}d banked)`
+                            ? `مجمد منذ ${m.frozenAt} (${m.subState.daysRemaining} يوم محفوظ)`
                             : m.subState.daysRemaining >= 0
-                            ? `${m.subState.daysRemaining} days remaining`
-                            : `Expired ${Math.abs(m.subState.daysRemaining)} days ago`}
-                          {m.totalFrozenDays > 0 && ` · +${m.totalFrozenDays}d freeze comp`}
+                            ? `متبقي ${m.subState.daysRemaining} يوم`
+                            : `منتهي منذ ${Math.abs(m.subState.daysRemaining)} يوم`}
                         </div>
                       </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <span
-                          style={{
-                            ...getStatusBadgeStyle(m.subState.status),
-                            fontSize: 11,
-                            fontWeight: 700,
-                            letterSpacing: '0.08em',
-                            padding: '4px 10px',
-                            display: 'inline-block',
-                          }}
-                        >
-                          {m.subState.label}
-                        </span>
+                      <td>
+                        <span className={getStatusClass(m.subState.status)}>{m.subState.label}</span>
                       </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      <td>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                           <button
                             type="button"
                             onClick={() => setQrMember(m)}
-                            className="btn-sharp btn-sharp--white"
-                            style={{ padding: '7px 12px', fontSize: 11 }}
+                            className="btn btn-surface btn-sm"
                           >
                             <QrCode size={14} /> QR
                           </button>
                           <button
                             type="button"
                             onClick={() => handleToggleFreeze(m.id)}
-                            className="btn-sharp btn-sharp--outline"
-                            style={{ padding: '7px 12px', fontSize: 11 }}
+                            className="btn btn-outline btn-sm"
                           >
                             {m.isFrozen ? (
                               <>
-                                <PlayCircle size={14} /> RESUME
+                                <PlayCircle size={14} /> استكمال
                               </>
                             ) : (
                               <>
-                                <PauseCircle size={14} /> FREEZE
+                                <PauseCircle size={14} /> تجميد
                               </>
                             )}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRenewMember(m.id)}
-                            className="btn-sharp btn-sharp--yellow"
-                            style={{ padding: '7px 12px', fontSize: 11 }}
+                            className="btn btn-primary btn-sm"
                           >
-                            <RefreshCw size={14} /> RENEW
+                            <RefreshCw size={14} /> تجديد
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteMember(m.id)}
-                            className="btn-sharp btn-sharp--outline"
-                            style={{
-                              padding: '7px 10px',
-                              fontSize: 11,
-                              borderColor: 'rgba(45, 212, 191, 0.5)',
-                              color: '#FCA5A5',
-                            }}
-                            title="Delete subscription"
+                            className="btn btn-outline btn-sm"
                             aria-label={`Delete ${m.name}`}
+                            style={{ color: 'var(--danger)' }}
                           >
-                            <Trash2 size={14} /> DELETE
+                            <Trash2 size={14} /> حذف
                           </button>
-                          {m.subState.isExpiringSoon && (
-                            <a
-                              href={buildWhatsAppAlertUrl(m, m.subState.daysRemaining)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => markWaSent(m.id)}
-                              className="btn-sharp"
-                              style={{
-                                padding: '7px 12px',
-                                fontSize: 11,
-                                background: '#25D366',
-                                color: '#000000',
-                              }}
-                              title="Send 3-day expiry WhatsApp alert"
-                            >
-                              <MessageCircle size={14} />{' '}
-                              {waSentIds.includes(m.id) ? 'SENT ✓' : 'WA'}
-                            </a>
-                          )}
                         </div>
                       </td>
                     </tr>
                   ))}
                   {filteredMembers.length === 0 && (
                     <tr>
-                      <td colSpan={5} style={{ padding: 28, textAlign: 'center', color: '#9c9c9c' }}>
-                        No members match your filter.
+                      <td colSpan={5} style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
+                        لا يوجد أعضاء مطابقون للبحث.
                       </td>
                     </tr>
                   )}
@@ -1172,53 +1140,139 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
           </div>
         )}
 
-        {/* TAB 2: INCOME & SUBSCRIPTION ANALYTICS */}
+        {/* TAB 1B: REGISTRANTS */}
+        {activeTab === 'registrants' && (
+          <AdminRegistrantsTab
+            onNewCountChange={setNewRegCount}
+            onViewMember={(memberId) => {
+              setSearchQuery(memberId);
+              setActiveTab('members');
+            }}
+            onConvertRequest={(reg) => {
+              setConvertingRegId(reg.id);
+              setNewMember({
+                name: reg.fullName || '',
+                phone: reg.phone || '',
+                email: '',
+                branch: GYM_CONFIG.addressAr,
+                plan: `${MEMBERSHIPS[0].nameAr} (${MEMBERSHIPS[0].price} EGP)`,
+                startDate: todayISO(),
+              });
+              setShowAddModal(true);
+            }}
+          />
+        )}
+
+        {/* TAB 2: ANALYTICS */}
         {activeTab === 'analytics' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-            <div className="cards-grid-2">
-              {/* Total Income & Plan Breakdown */}
-              <div className="alpha-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h2 className="heading-yellow" style={{ fontSize: 22 }}>
-                    SUBSCRIPTION PLAN BREAKDOWN
-                  </h2>
-                  <span style={{ color: '#4ADE80', fontWeight: 700, fontSize: 18 }}>
-                    {totalIncome.toLocaleString()} EGP TOTAL
-                  </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {regStats && (
+              <div className="card">
+                <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>تحليل المسجلين والتحويل</h2>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>اليوم</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.today}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>آخر 7 أيام</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.last7Days}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>تم التواصل</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.contacted}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>تم التحويل</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.converted}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>نسبة التحويل</div>
+                    <strong style={{ fontSize: '1.35rem', color: 'var(--accent-text)' }}>
+                      {regStats.conversionRate}%
+                    </strong>
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div className="grid-2" style={{ gap: 16, marginTop: 8 }}>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>المسجلون مقابل الأعضاء النشطين</div>
+                    {[
+                      { label: 'إجمالي المسجلين', val: regStats.total, color: 'var(--frozen)' },
+                      { label: 'الأعضاء النشطون', val: activeCount, color: 'var(--success)' },
+                    ].map((bar) => {
+                      const maxVal = Math.max(1, regStats.total, activeCount);
+                      return (
+                        <div key={bar.label} style={{ marginBottom: 8 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                            <span>{bar.label}</span>
+                            <strong>{bar.val}</strong>
+                          </div>
+                          <div style={{ height: 8, background: 'var(--surface-2)', borderRadius: 999 }}>
+                            <div
+                              style={{
+                                height: '100%',
+                                width: `${Math.round((bar.val / maxVal) * 100)}%`,
+                                background: bar.color,
+                                borderRadius: 999,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>حسب المصدر والهدف</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {(regStats.bySource || []).map((s) => (
+                        <span key={s.source} className="hero-chip">
+                          {SOURCE_OPTIONS.find((o) => o.id === s.source)?.labelAr || s.source}: {s.c}
+                        </span>
+                      ))}
+                      {(regStats.byGoal || []).map((g) => (
+                        <span key={g.goal} className="hero-chip">
+                          {GOAL_OPTIONS.find((o) => o.id === g.goal)?.labelAr || g.goal}: {g.c}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="grid-2">
+              <div className="card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>توزيع الدخل حسب الباقة</h2>
+                  <strong style={{ color: 'var(--accent)' }}>{totalIncome.toLocaleString()} ج.م</strong>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {planBreakdown.map((item) => {
                     const pct = totalIncome > 0 ? Math.round((item.revenue / totalIncome) * 100) : 0;
                     return (
                       <div key={item.id}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            fontSize: 14,
-                            marginBottom: 6,
-                          }}
-                        >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 6 }}>
                           <span>
-                            <strong>{item.name}</strong> ({item.price} EGP) · {item.count} member(s)
+                            {item.nameAr} ({item.price} ج.م) · {item.count} عضو
                           </span>
-                          <strong style={{ color: '#38BDF8' }}>
-                            {item.revenue.toLocaleString()} EGP ({pct}%)
+                          <strong>
+                            {item.revenue.toLocaleString()} ج.م ({pct}%)
                           </strong>
                         </div>
-                        <div
-                          style={{
-                            height: 10,
-                            background: '#0b0b0c',
-                            border: '1px solid rgba(255,255,255,0.1)',
-                          }}
-                        >
+                        <div style={{ height: 8, background: 'var(--surface-2)', borderRadius: 999 }}>
                           <div
                             style={{
                               height: '100%',
                               width: `${pct}%`,
-                              background: '#2DD4BF',
+                              background: 'var(--accent)',
+                              borderRadius: 999,
                             }}
                           />
                         </div>
@@ -1228,168 +1282,128 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                 </div>
               </div>
 
-              {/* Status Distribution */}
-              <div className="alpha-card">
-                <h2 className="heading-yellow" style={{ fontSize: 22 }}>
-                  SUBSCRIPTION HEALTH
-                </h2>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div style={{ background: '#111113', padding: 16, borderLeft: '3px solid #16A34A' }}>
-                    <div style={{ fontSize: 12, color: '#9c9c9c' }}>ACTIVE (INCL. EXPIRING)</div>
-                    <div className="font-heading" style={{ fontSize: 28, color: '#4ADE80' }}>
-                      {activeCount}
-                    </div>
+              <div className="card">
+                <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>حالة الاشتراكات</h2>
+                <div className="grid-2" style={{ gap: 12 }}>
+                  <div style={{ padding: 14, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <span className="status-pill status-pill--active">ساري</span>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: 6 }}>{activeCount}</div>
                   </div>
-                  <div style={{ background: '#111113', padding: 16, borderLeft: '3px solid #2DD4BF' }}>
-                    <div style={{ fontSize: 12, color: '#9c9c9c' }}>EXPIRING ≤ 3 DAYS</div>
-                    <div className="font-heading" style={{ fontSize: 28, color: '#38BDF8' }}>
+                  <div style={{ padding: 14, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <span className="status-pill status-pill--expiring">ينتهي ≤ 3 أيام</span>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: 6 }}>
                       {expiringSoonMembers.length}
                     </div>
                   </div>
-                  <div style={{ background: '#111113', padding: 16, borderLeft: '3px solid #2563EB' }}>
-                    <div style={{ fontSize: 12, color: '#9c9c9c' }}>FROZEN / PAUSED</div>
-                    <div className="font-heading" style={{ fontSize: 28, color: '#60A5FA' }}>
-                      {frozenCount}
-                    </div>
+                  <div style={{ padding: 14, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <span className="status-pill status-pill--frozen">مجمد</span>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: 6 }}>{frozenCount}</div>
                   </div>
-                  <div style={{ background: '#111113', padding: 16, borderLeft: '3px solid #DC2626' }}>
-                    <div style={{ fontSize: 12, color: '#9c9c9c' }}>EXPIRED</div>
-                    <div className="font-heading" style={{ fontSize: 28, color: '#F87171' }}>
-                      {expiredCount}
-                    </div>
+                  <div style={{ padding: 14, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <span className="status-pill status-pill--expired">منتهي</span>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: 6 }}>{expiredCount}</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Per-Member Income Ledger */}
-            <div style={{ overflowX: 'auto', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <table
-                style={{
-                  width: '100%',
-                  borderCollapse: 'collapse',
-                  background: '#141416',
-                  fontSize: 14,
-                  textAlign: 'left',
-                }}
-              >
+            <div className="table-scroll">
+              <table className="data-table">
                 <thead>
-                  <tr
-                    style={{
-                      background: '#1d1d20',
-                      color: '#38BDF8',
-                      fontSize: 12,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                    }}
-                  >
-                    <th style={{ padding: '14px 16px' }}>Member</th>
-                    <th style={{ padding: '14px 16px' }}>Plan</th>
-                    <th style={{ padding: '14px 16px' }}>Monthly Price</th>
-                    <th style={{ padding: '14px 16px' }}>Total Paid</th>
-                    <th style={{ padding: '14px 16px' }}>Status</th>
+                  <tr>
+                    <th>العضو</th>
+                    <th>الباقة</th>
+                    <th>السعر الشهري</th>
+                    <th>إجمالي المدفوع</th>
+                    <th>الحالة</th>
                   </tr>
                 </thead>
                 <tbody>
                   {enrichedMembers.map((m) => (
-                    <tr key={m.id} style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-                      <td style={{ padding: '12px 16px' }}>
-                        <strong>{m.name}</strong>{' '}
-                        <span style={{ color: '#9c9c9c', fontSize: 12 }}>({m.id})</span>
+                    <tr key={m.id}>
+                      <td>
+                        <strong>{m.name}</strong> ({m.id})
                       </td>
-                      <td style={{ padding: '12px 16px', color: '#d4d4d8' }}>{m.plan}</td>
-                      <td style={{ padding: '12px 16px', color: '#38BDF8', fontWeight: 700 }}>
-                        {m.price ?? 200} EGP
+                      <td>{m.plan}</td>
+                      <td>{m.price ?? 200} ج.م</td>
+                      <td style={{ fontWeight: 700 }}>{(m.totalPaid ?? m.price ?? 200).toLocaleString()} ج.م</td>
+                      <td>
+                        <span className={getStatusClass(m.subState.status)}>{m.subState.label}</span>
                       </td>
-                      <td style={{ padding: '12px 16px', color: '#4ADE80', fontWeight: 700 }}>
-                        {(m.totalPaid ?? m.price ?? 200).toLocaleString()} EGP
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>{m.subState.label}</td>
                     </tr>
                   ))}
-                  <tr
-                    style={{
-                      borderTop: '2px solid #2DD4BF',
-                      background: '#1a1a1d',
-                      fontWeight: 700,
-                    }}
-                  >
-                    <td colSpan={3} style={{ padding: '14px 16px', color: '#38BDF8' }}>
-                      INCOME TOTAL ({enrichedMembers.length} MEMBERS)
-                    </td>
-                    <td colSpan={2} style={{ padding: '14px 16px', color: '#4ADE80', fontSize: 16 }}>
-                      {totalIncome.toLocaleString()} EGP
-                    </td>
-                  </tr>
                 </tbody>
               </table>
             </div>
           </div>
         )}
 
-        {/* TAB 3: OFFERS & NEWS BAR MANAGER */}
+        {/* TAB 2B: VIDEOS */}
+        {activeTab === 'videos' && <AdminVideosTab />}
+
+        {/* TAB 3: OFFERS */}
         {activeTab === 'offers' && (
-          <div className="cards-grid-2" style={{ alignItems: 'start' }}>
-            <div className="alpha-card">
-              <h2 className="heading-yellow" style={{ fontSize: 22 }}>
-                ADD OFFER TO NEWS BAR
-              </h2>
-              <p style={{ fontSize: 13, color: '#9c9c9c' }}>
-                Any active offer added or edited here appears immediately in the top yellow News
-                &amp; Offers Bar across the website.
-              </p>
+          <div className="grid-2" style={{ alignItems: 'start' }}>
+            <div className="card">
+              <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>إضافة عرض</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!newOfferText.trim() || !onUpdateOffers) return;
-                  const created = {
-                    id: `offer-${Date.now()}`,
-                    badge: newOfferBadge.trim() || '🔥 عرض خاص',
-                    text: newOfferText.trim(),
-                    active: true,
-                  };
-                  onUpdateOffers([created, ...offers]);
+                  const nextOffers = [
+                    {
+                      id: `offer-${Date.now()}`,
+                      badge: newOfferBadge.trim() || 'عرض خاص',
+                      text: newOfferText.trim(),
+                      active: true,
+                    },
+                    ...offers,
+                  ];
+                  onUpdateOffers(nextOffers);
+                  saveAdminOffers(nextOffers);
                   setNewOfferText('');
                 }}
               >
                 <div className="form-field">
+                  <label className="form-label" htmlFor="offer-badge">
+                    الوسم
+                  </label>
                   <input
+                    id="offer-badge"
                     className="form-input"
-                    placeholder="Badge (e.g. 🔥 عرض الافتتاح)"
                     value={newOfferBadge}
                     onChange={(e) => setNewOfferBadge(e.target.value)}
                   />
                 </div>
                 <div className="form-field">
+                  <label className="form-label" htmlFor="offer-text">
+                    نص العرض
+                  </label>
                   <textarea
+                    id="offer-text"
                     required
                     rows={3}
                     className="form-textarea"
-                    placeholder="Offer text shown in the top ticker bar..."
                     value={newOfferText}
                     onChange={(e) => setNewOfferText(e.target.value)}
                   />
                 </div>
-                <button type="submit" className="btn-sharp btn-sharp--yellow" style={{ width: '100%' }}>
-                  <Plus size={16} /> PUBLISH TO NEWS BAR
+                <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+                  <Plus size={16} /> حفظ العرض
                 </button>
               </form>
             </div>
 
-            <div className="alpha-card">
-              <h2 className="heading-yellow" style={{ fontSize: 22 }}>
-                ACTIVE &amp; SAVED OFFERS ({offers.length})
-              </h2>
+            <div className="card">
+              <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>العروض المحفوظة ({offers.length})</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {offers.map((offer) => (
                   <div
                     key={offer.id}
                     style={{
-                      background: '#111113',
+                      background: 'var(--surface-2)',
                       padding: 14,
-                      border: `1px solid ${
-                        offer.active ? 'rgba(45, 212, 191,0.4)' : 'rgba(255,255,255,0.08)'
-                      }`,
+                      borderRadius: 'var(--radius-sm)',
                     }}
                   >
                     {editingOfferId === offer.id ? (
@@ -1408,90 +1422,73 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                         <div style={{ display: 'flex', gap: 8 }}>
                           <button
                             type="button"
-                            className="btn-sharp btn-sharp--yellow"
-                            style={{ padding: '7px 14px', fontSize: 11 }}
+                            className="btn btn-primary btn-sm"
                             onClick={() => {
-                              onUpdateOffers?.(
-                                offers.map((o) =>
-                                  o.id === offer.id
-                                    ? {
-                                        ...o,
-                                        badge: editingOfferBadge.trim() || o.badge,
-                                        text: editingOfferText.trim() || o.text,
-                                      }
-                                    : o
-                                )
+                              const nextOffers = offers.map((o) =>
+                                o.id === offer.id
+                                  ? { ...o, badge: editingOfferBadge, text: editingOfferText }
+                                  : o
                               );
+                              onUpdateOffers?.(nextOffers);
+                              saveAdminOffers(nextOffers);
                               setEditingOfferId(null);
                             }}
                           >
-                            SAVE
+                            حفظ
                           </button>
                           <button
                             type="button"
-                            className="btn-sharp btn-sharp--outline"
-                            style={{ padding: '7px 14px', fontSize: 11 }}
+                            className="btn btn-outline btn-sm"
                             onClick={() => setEditingOfferId(null)}
                           >
-                            CANCEL
+                            إلغاء
                           </button>
                         </div>
                       </div>
                     ) : (
                       <>
-                        <div style={{ marginBottom: 8 }}>
-                          <span
-                            style={{
-                              background: '#2DD4BF',
-                              color: '#000',
-                              fontSize: 11,
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              marginRight: 8,
-                            }}
-                          >
+                        <div style={{ marginBottom: 10 }}>
+                          <span className="badge-accent" style={{ marginInlineEnd: 8 }}>
                             {offer.badge}
                           </span>
-                          <span style={{ fontSize: 14, color: offer.active ? '#fff' : '#9c9c9c' }}>
-                            {offer.text}
-                          </span>
+                          <span style={{ fontSize: 14 }}>{offer.text}</span>
                         </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                           <button
                             type="button"
-                            className="btn-sharp btn-sharp--outline"
-                            style={{ padding: '6px 10px', fontSize: 11 }}
+                            className="btn btn-outline btn-sm"
                             onClick={() => {
                               setEditingOfferId(offer.id);
                               setEditingOfferBadge(offer.badge);
                               setEditingOfferText(offer.text);
                             }}
                           >
-                            <Edit3 size={13} /> EDIT
+                            <Edit3 size={13} /> تعديل
                           </button>
                           <button
                             type="button"
-                            className="btn-sharp btn-sharp--white"
-                            style={{ padding: '6px 10px', fontSize: 11 }}
-                            onClick={() =>
-                              onUpdateOffers?.(
-                                offers.map((o) =>
-                                  o.id === offer.id ? { ...o, active: !o.active } : o
-                                )
-                              )
-                            }
+                            className="btn btn-surface btn-sm"
+                            onClick={() => {
+                              const nextOffers = offers.map((o) =>
+                                o.id === offer.id ? { ...o, active: !o.active } : o
+                              );
+                              onUpdateOffers?.(nextOffers);
+                              saveAdminOffers(nextOffers);
+                            }}
                           >
-                            {offer.active ? 'HIDE' : 'SHOW'}
+                            {offer.active ? 'إخفاء' : 'تفعيل'}
                           </button>
                           <button
                             type="button"
-                            className="btn-sharp btn-sharp--outline"
-                            style={{ padding: '6px 10px', fontSize: 11, color: '#F87171' }}
-                            onClick={() =>
-                              onUpdateOffers?.(offers.filter((o) => o.id !== offer.id))
-                            }
+                            className="btn btn-outline btn-sm"
+                            style={{ color: 'var(--danger)' }}
+                            onClick={() => {
+                              const nextOffers = offers.filter((o) => o.id !== offer.id);
+                              onUpdateOffers?.(nextOffers);
+                              saveAdminOffers(nextOffers);
+                            }}
                           >
-                            <Trash2 size={13} /> DELETE
+                            <Trash2 size={13} /> حذف
                           </button>
                         </div>
                       </>
@@ -1503,56 +1500,32 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
           </div>
         )}
 
-        {/* TAB 4: GATE ENTRY MONITOR (QR SCANNER) */}
+        {/* TAB 4: GATE ENTRY MONITOR */}
         {activeTab === 'gate' && (
-          <div className="cards-grid-2" style={{ alignItems: 'start' }}>
-            {/* Left: Scanner Controls & Decision */}
-            <div className="alpha-card">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 12,
-                }}
-              >
-                <h2 className="heading-yellow" style={{ fontSize: 22 }}>
-                  QR GATE SCANNER
-                </h2>
+          <div className="grid-2" style={{ alignItems: 'start' }}>
+            <div className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>ماسح الـ QR للبوابة</h2>
                 <button
                   type="button"
                   onClick={() => setCameraActive((prev) => !prev)}
-                  className={`btn-sharp ${
-                    cameraActive ? 'btn-sharp--yellow' : 'btn-sharp--outline'
-                  }`}
-                  style={{ padding: '8px 14px', fontSize: 11 }}
+                  className={`btn btn-sm ${cameraActive ? 'btn-primary' : 'btn-outline'}`}
                 >
-                  <Camera size={14} /> {cameraActive ? 'STOP CAMERA' : 'USE CAMERA'}
+                  <Camera size={14} /> {cameraActive ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا'}
                 </button>
               </div>
 
               {cameraActive && (
-                <div
-                  style={{
-                    background: '#000',
-                    border: '1px solid #2DD4BF',
-                    overflow: 'hidden',
-                    position: 'relative',
-                  }}
-                >
-                  <video
-                    ref={videoRef}
-                    muted
-                    playsInline
-                    style={{ width: '100%', maxHeight: 240, objectFit: 'cover' }}
-                  />
-                </div>
+                <video
+                  ref={videoRef}
+                  muted
+                  playsInline
+                  style={{ width: '100%', maxHeight: 240, borderRadius: 'var(--radius-sm)' }}
+                />
               )}
 
               {cameraError && (
-                <p style={{ fontSize: 12, color: '#38BDF8', background: '#111', padding: 10 }}>
-                  {cameraError}
-                </p>
+                <p style={{ fontSize: 13, color: 'var(--warning)' }}>{cameraError}</p>
               )}
 
               <form
@@ -1567,63 +1540,40 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Scan or paste QR token (e.g. ALP-1001 or ALPHA|ALP-1001|...)"
+                  placeholder="أدخل أو امسح كود العضو (مثال: ALP-1001)"
                   value={scanInput}
                   onChange={(e) => setScanInput(e.target.value)}
                 />
-                <button type="submit" className="btn-sharp btn-sharp--yellow" style={{ flexShrink: 0 }}>
-                  <ScanLine size={16} /> SCAN
+                <button type="submit" className="btn btn-primary" style={{ flexShrink: 0 }}>
+                  <ScanLine size={16} /> فحص
                 </button>
               </form>
 
-              {/* Quick Test Buttons */}
-              <div>
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: '#9c9c9c',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.1em',
-                    marginBottom: 8,
-                  }}
-                >
-                  Quick Simulate Member Scan:
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {enrichedMembers.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => handleScanToken(buildQrToken(m))}
-                      className="btn-sharp btn-sharp--outline"
-                      style={{ padding: '6px 10px', fontSize: 11 }}
-                    >
-                      {m.id} ({m.subState.label})
-                    </button>
-                  ))}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {enrichedMembers.map((m) => (
                   <button
+                    key={m.id}
                     type="button"
-                    onClick={() => handleScanToken('INVALID-QR-999')}
-                    className="btn-sharp btn-sharp--outline"
-                    style={{ padding: '6px 10px', fontSize: 11, borderColor: '#DC2626', color: '#FCA5A5' }}
+                    onClick={() => handleScanToken(buildQrToken(m))}
+                    className="btn btn-outline btn-sm"
                   >
-                    INVALID QR
+                    {m.id} ({m.subState.label})
                   </button>
-                </div>
+                ))}
               </div>
 
-              {/* Gate Decision Display */}
               {lastScanResult && (
                 <div
                   style={{
-                    padding: 20,
-                    background: '#0d0d0f',
+                    padding: 16,
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--surface-2)',
                     border: `2px solid ${
                       lastScanResult.granted
-                        ? '#16A34A'
+                        ? 'var(--success)'
                         : lastScanResult.status === 'frozen'
-                        ? '#2563EB'
-                        : '#DC2626'
+                        ? 'var(--frozen)'
+                        : 'var(--danger)'
                     }`,
                   }}
                 >
@@ -1631,80 +1581,35 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 10,
+                      gap: 8,
                       fontWeight: 700,
-                      fontSize: 16,
                       color: lastScanResult.granted
-                        ? '#4ADE80'
+                        ? 'var(--success)'
                         : lastScanResult.status === 'frozen'
-                        ? '#60A5FA'
-                        : '#F87171',
-                      marginBottom: 8,
+                        ? 'var(--frozen)'
+                        : 'var(--danger)',
+                      marginBottom: 6,
                     }}
                   >
-                    {lastScanResult.granted ? (
-                      <ShieldCheck size={22} />
-                    ) : (
-                      <ShieldAlert size={22} />
-                    )}
-                    {lastScanResult.title}
+                    {lastScanResult.granted ? <ShieldCheck size={20} /> : <ShieldAlert size={20} />}
+                    <span>{lastScanResult.title}</span>
                   </div>
                   {lastScanResult.member && (
-                    <div style={{ fontSize: 14, color: '#FFFFFF', marginBottom: 6 }}>
-                      <strong>{lastScanResult.member.name}</strong> ({lastScanResult.member.id}) —{' '}
-                      {lastScanResult.member.branch}
+                    <div style={{ fontSize: 14, marginBottom: 4 }}>
+                      <strong>{lastScanResult.member.name}</strong> ({lastScanResult.member.id})
                     </div>
                   )}
-                  <p style={{ fontSize: 13, color: '#d4d4d8', marginBottom: 12 }}>
-                    {lastScanResult.reason}
-                  </p>
-
-                  {lastScanResult.status === 'frozen' && lastScanResult.member && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleToggleFreeze(lastScanResult.member.id);
-                        setLastScanResult(null);
-                      }}
-                      className="btn-sharp btn-sharp--white"
-                      style={{ padding: '8px 14px', fontSize: 11 }}
-                    >
-                      <PlayCircle size={14} /> RESUME SUBSCRIPTION NOW
-                    </button>
-                  )}
-                  {lastScanResult.status === 'expired' && lastScanResult.member && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleRenewMember(lastScanResult.member.id);
-                        setLastScanResult(null);
-                      }}
-                      className="btn-sharp btn-sharp--yellow"
-                      style={{ padding: '8px 14px', fontSize: 11 }}
-                    >
-                      <RefreshCw size={14} /> RENEW +1 MONTH NOW
-                    </button>
-                  )}
+                  <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{lastScanResult.reason}</p>
                 </div>
               )}
             </div>
 
-            {/* Right: Live Entry Audit Log */}
-            <div className="alpha-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 className="heading-yellow" style={{ fontSize: 22 }}>
-                  LIVE ENTRY LOG
-                </h2>
-                <span style={{ fontSize: 12, color: '#9c9c9c' }}>{gateLogs.length} events</span>
-              </div>
-
+            <div className="card">
+              <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>سجل الدخول المباشر</h2>
               {gateLogs.length === 0 ? (
-                <p style={{ color: '#9c9c9c', fontSize: 14, padding: '20px 0' }}>
-                  No scans recorded yet. Scan a member QR pass or click one of the Quick Simulate
-                  buttons on the left.
-                </p>
+                <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>لا توجد عمليات مسح بعد.</p>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 420, overflowY: 'auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 400, overflowY: 'auto' }}>
                   {gateLogs.map((log) => (
                     <div
                       key={log.id}
@@ -1712,31 +1617,26 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        gap: 12,
-                        padding: '12px 14px',
-                        background: '#111113',
-                        borderLeft: `3px solid ${log.granted ? '#16A34A' : '#DC2626'}`,
+                        padding: 12,
+                        borderRadius: 'var(--radius-sm)',
+                        background: 'var(--surface-2)',
+                        borderInlineStart: `3px solid ${log.granted ? 'var(--success)' : 'var(--danger)'}`,
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 14 }}>
                           {log.granted ? (
-                            <CheckCircle2 size={15} color="#4ADE80" />
+                            <CheckCircle2 size={15} color="var(--success)" />
                           ) : (
-                            <XCircle size={15} color="#F87171" />
+                            <XCircle size={15} color="var(--danger)" />
                           )}
-                          {log.memberName}{' '}
-                          <span style={{ fontSize: 12, color: '#9c9c9c', fontWeight: 400 }}>
-                            ({log.memberId})
-                          </span>
+                          <span>{log.memberName}</span>
                         </div>
-                        <div style={{ fontSize: 12, color: '#9c9c9c' }}>
-                          {log.branch} · {log.reason}
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                          {log.memberId} · {log.reason}
                         </div>
                       </div>
-                      <span style={{ fontSize: 12, color: '#38BDF8', whiteSpace: 'nowrap' }}>
-                        {log.time}
-                      </span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{log.time}</span>
                     </div>
                   ))}
                 </div>
@@ -1744,85 +1644,69 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
             </div>
           </div>
         )}
-      </section>
+      </main>
 
-      {/* Add New Member Modal */}
       {showAddModal && (
         <div className="modal-backdrop" onClick={() => setShowAddModal(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              className="modal-close-btn"
+              className="icon-toggle-btn"
               onClick={() => setShowAddModal(false)}
               aria-label="Close modal"
+              style={{ position: 'absolute', top: 14, insetInlineEnd: 14, minWidth: 40, minHeight: 40 }}
             >
-              <X size={20} />
+              <X size={18} />
             </button>
-            <h3 className="heading-yellow" style={{ fontSize: 24, marginBottom: 6 }}>
-              ADD 1-MONTH SUBSCRIPTION
-            </h3>
-            <p style={{ fontSize: 13, color: '#9c9c9c', marginBottom: 18 }}>
-              Generates a 30-day membership and a unique scannable QR pass automatically.
-            </p>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 14 }}>إضافة اشتراك شهر</h3>
             <form onSubmit={handleAddMember}>
               <div className="form-field">
+                <label className="form-label" htmlFor="add-name">
+                  اسم العضو
+                </label>
                 <input
+                  id="add-name"
                   required
                   className="form-input"
-                  placeholder="Member Full Name"
                   value={newMember.name}
                   onChange={(e) => setNewMember({ ...newMember, name: e.target.value })}
                 />
               </div>
               <div className="form-field">
+                <label className="form-label" htmlFor="add-phone">
+                  رقم الموبايل
+                </label>
                 <input
+                  id="add-phone"
                   required
                   className="form-input"
-                  placeholder="Phone Number (+20 ...)"
                   value={newMember.phone}
                   onChange={(e) => setNewMember({ ...newMember, phone: e.target.value })}
                 />
               </div>
               <div className="form-field">
-                <input
-                  type="email"
-                  className="form-input"
-                  placeholder="Email Address (optional)"
-                  value={newMember.email}
-                  onChange={(e) => setNewMember({ ...newMember, email: e.target.value })}
-                />
-              </div>
-              <div className="form-field">
+                <label className="form-label" htmlFor="add-plan">
+                  الباقة
+                </label>
                 <select
+                  id="add-plan"
                   className="form-select"
                   value={newMember.plan}
                   onChange={(e) => setNewMember({ ...newMember, plan: e.target.value })}
                 >
                   {MEMBERSHIPS.map((p) => (
-                    <option key={p.id} value={`${p.name} (${p.price} EGP)`}>
-                      {p.name} — {p.price} EGP / Month
+                    <option key={p.id} value={`${p.nameAr} (${p.price} EGP)`}>
+                      {p.nameAr} — {p.price} ج.م
                     </option>
                   ))}
                 </select>
               </div>
               <div className="form-field">
-                <select
-                  className="form-select"
-                  value={newMember.branch}
-                  onChange={(e) => setNewMember({ ...newMember, branch: e.target.value })}
-                >
-                  {BRANCHES.map((b) => (
-                    <option key={b.id} value={b.name}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-field">
-                <label style={{ fontSize: 12, color: '#9c9c9c' }}>
-                  Start Date (Auto-expires in 30 days: {addDaysISO(newMember.startDate, 30)})
+                <label className="form-label" htmlFor="add-start">
+                  تاريخ البدء (ينتهي: {addDaysISO(newMember.startDate, 30)})
                 </label>
                 <input
+                  id="add-start"
                   type="date"
                   required
                   className="form-input"
@@ -1830,15 +1714,14 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
                   onChange={(e) => setNewMember({ ...newMember, startDate: e.target.value })}
                 />
               </div>
-              <button type="submit" className="btn-sharp btn-sharp--yellow" style={{ width: '100%' }}>
-                CREATE MEMBER &amp; QR PASS
+              <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+                حفظ العضو وتوليد QR
               </button>
             </form>
           </div>
         </div>
       )}
 
-      {/* Member QR Pass Modal */}
       <QrPassModal
         member={qrMember}
         onClose={() => setQrMember(null)}
@@ -1848,6 +1731,6 @@ export default function AdminDashboard({ offers = [], onUpdateOffers }) {
           handleScanToken(token);
         }}
       />
-    </>
+    </div>
   );
 }

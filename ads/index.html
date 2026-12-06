@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>قوالب إعلانات نادي ألفا | Alpha Club Ads</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #12151d;
+        --surface: #1b2030;
+        --border: #2c3448;
+        --text: #e6e8ee;
+        --text-muted: #a3abbd;
+        --accent: #e4572e;
+        --font-ar: 'Cairo', system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-ar);
+        padding: 32px 20px 64px;
+      }
+
+      .toolbar {
+        max-width: 1200px;
+        margin: 0 auto 32px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .export-btn {
+        min-height: 44px;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #f8f9fc;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .export-btn--outline {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      .preview-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        align-items: flex-start;
+      }
+
+      .preview-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .preview-label {
+        font-size: 14px;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      .ad-canvas {
+        position: relative;
+        overflow: hidden;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 72px;
+      }
+
+      .ad-square {
+        width: 1080px;
+        height: 1080px;
+        zoom: 0.42;
+      }
+
+      .ad-story {
+        width: 1080px;
+        height: 1920px;
+        zoom: 0.34;
+        padding: 96px 76px;
+      }
+
+      .ad-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.42;
+      }
+
+      .ad-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(18, 21, 29, 0.25) 0%, rgba(18, 21, 29, 0.94) 72%);
+      }
+
+      .ad-logo {
+        position: absolute;
+        top: 64px;
+        inset-inline-start: 72px;
+        width: 140px;
+        height: auto;
+        z-index: 2;
+      }
+
+      .ad-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      /* Max 3 text elements */
+      .ad-headline {
+        font-size: 92px;
+        font-weight: 800;
+        line-height: 1.15;
+        color: var(--text);
+      }
+
+      .ad-price {
+        font-size: 74px;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1.2;
+      }
+
+      .ad-footer {
+        font-size: 38px;
+        font-weight: 700;
+        color: var(--text-muted);
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div>
+        <h1 style="font-size: 20px">قوالب إعلانات نادي ألفا (1080×1080 و 1080×1920)</h1>
+        <p style="font-size: 14px; color: var(--text-muted)">
+          جاهزة للتصدير كصورة PNG بدقة كاملة للسوشيال ميديا.
+        </p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="export-btn" onclick="exportAd(1080, 1080, 'alpha-ad-1080x1080.png')">
+          تحميل 1080×1080 PNG
+        </button>
+        <button type="button" class="export-btn" onclick="exportAd(1080, 1920, 'alpha-ad-1080x1920.png')">
+          تحميل 1080×1920 PNG
+        </button>
+        <a href="../" class="export-btn export-btn--outline" style="text-decoration: none; display: inline-flex; align-items: center">
+          العودة للموقع
+        </a>
+      </div>
+    </div>
+
+    <div class="preview-grid">
+      <div class="preview-wrap">
+        <span class="preview-label">منشور مربع — 1080 × 1080</span>
+        <div class="ad-canvas ad-square">
+          <img class="ad-bg" src="../hero-chest-legend.webp" alt="Alpha Club Ad Background" />
+          <div class="ad-scrim"></div>
+          <img class="ad-logo" src="../alpha-logo.webp" alt="Alpha Club Logo" />
+          <div class="ad-content">
+            <div class="ad-headline">ابدأ تمرينك في ألفا</div>
+            <div class="ad-price">من 200 جنيه</div>
+            <div class="ad-footer">مفتوح يوميًا 6 ص – 12 م · كلمنا واتساب 01550580437</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-wrap">
+        <span class="preview-label">ستوري / ريلز — 1080 × 1920</span>
+        <div class="ad-canvas ad-story">
+          <img class="ad-bg" src="../hero-chest-legend.webp" alt="Alpha Club Story Background" />
+          <div class="ad-scrim"></div>
+          <img class="ad-logo" src="../alpha-logo.webp" alt="Alpha Club Logo" />
+          <div class="ad-content">
+            <div class="ad-headline">ابدأ تمرينك في ألفا</div>
+            <div class="ad-price">من 200 جنيه</div>
+            <div class="ad-footer">مفتوح يوميًا 6 ص – 12 م · كلمنا واتساب 01550580437</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function exportAd(width, height, filename) {
+        await document.fonts.ready;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#12151d';
+        ctx.fillRect(0, 0, width, height);
+
+        const loadImg = (src) =>
+          new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = src;
+          });
+
+        const [bg, logo] = await Promise.all([
+          loadImg('../hero-chest-legend.webp'),
+          loadImg('../alpha-logo.webp'),
+        ]);
+
+        if (bg) {
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          const scale = Math.max(width / bg.width, height / bg.height);
+          const dw = bg.width * scale;
+          const dh = bg.height * scale;
+          ctx.drawImage(bg, (width - dw) / 2, (height - dh) / 2, dw, dh);
+          ctx.restore();
+        }
+
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, 'rgba(18, 21, 29, 0.25)');
+        grad.addColorStop(0.72, 'rgba(18, 21, 29, 0.94)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        if (logo) {
+          const lw = 140;
+          const lh = (logo.height / logo.width) * lw;
+          ctx.drawImage(logo, width - 72 - lw, 64, lw, lh);
+        }
+
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'right';
+        const padX = width - 72;
+        const baseY = height - 96;
+
+        ctx.fillStyle = '#a3abbd';
+        ctx.font = '700 38px Cairo, sans-serif';
+        ctx.fillText('مفتوح يوميًا 6 ص – 12 م · كلمنا واتساب 01550580437', padX, baseY);
+
+        ctx.fillStyle = '#e4572e';
+        ctx.font = '800 74px Cairo, sans-serif';
+        ctx.fillText('من 200 جنيه', padX, baseY - 82);
+
+        ctx.fillStyle = '#e6e8ee';
+        ctx.font = '800 92px Cairo, sans-serif';
+        ctx.fillText('ابدأ تمرينك في ألفا', padX, baseY - 196);
+
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
+    </script>
+  </body>
+</html>

@@ -77,10 +77,16 @@ export function parseQrToken(raw) {
   return trimmed;
 }
 
-export const ADMIN_WHATSAPP_NUMBER = '201550580437';
+import { GYM_CONFIG } from '../data/alphaData';
 
-export function buildMembershipWhatsAppUrl(plan) {
-  const message = `أهلاً كابتن، أرغب في الاشتراك في نادي Alpha (محلة زياد - مركز سمنود) 💪\nالباقة المطلوبة: ${plan.name}\nالسعر الشهري: ${plan.price} جنيه\nيرجى تأكيد الاشتراك وتفعيل الـ QR الخاص بي.`;
+export const ADMIN_WHATSAPP_NUMBER = GYM_CONFIG.phoneRaw;
+
+export function buildMembershipWhatsAppUrl(plan, lang = 'ar') {
+  const planName = lang === 'ar' ? plan.nameAr || plan.name : plan.nameEn || plan.name;
+  const message =
+    lang === 'ar'
+      ? `أهلاً كابتن، أرغب في الاشتراك في ${GYM_CONFIG.brandAr} (${GYM_CONFIG.addressAr})\nالباقة المطلوبة: ${planName}\nالسعر: ${plan.price} جنيه\nيرجى تأكيد الاشتراك.`
+      : `Hello, I want to subscribe to ${GYM_CONFIG.brandEn} (${GYM_CONFIG.addressEn})\nPlan: ${planName}\nPrice: ${plan.price} EGP`;
   return `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
