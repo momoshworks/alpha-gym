@@ -8,23 +8,17 @@ import {
   TRAINING_SECTIONS,
   TRANSLATIONS,
 } from '../data/alphaData';
+import { logWhatsAppClickIfSubmitted } from '../utils/cloudDb';
 import { buildGeneralWhatsAppUrl, buildMembershipWhatsAppUrl } from '../utils/subscriptionUtils';
+import RegistrationForm from './RegistrationForm';
+import { HeroVideoBackground } from './VideoSection';
 
-export function HeroSection({ lang = 'ar' }) {
+export function HeroSection({ lang = 'ar', heroMedia, onOpenTrial }) {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.ar;
 
   return (
     <section className="hero" aria-label={t.heroTitle}>
-      {/* TODO: Replace ./hero-chest-legend.webp with an original high-res photo of Alpha Club Mahallat Al-Ziyad */}
-      <img
-        src="./hero-chest-legend.webp"
-        alt={t.heroAlt}
-        width={1376}
-        height={768}
-        className="hero-img"
-        loading="eager"
-        fetchPriority="high"
-      />
+      <HeroVideoBackground heroMedia={heroMedia} alt={t.heroAlt} />
       <div className="hero-scrim" aria-hidden="true" />
 
       <div className="container">
@@ -36,24 +30,53 @@ export function HeroSection({ lang = 'ar' }) {
             <span>{t.heroSub2}</span>
           </div>
 
-          <a
-            href={buildGeneralWhatsAppUrl(
-              lang === 'ar'
-                ? 'أهلاً نادي ألفا، أرغب في الاشتراك (من 200 جنيه) في محلة زياد.'
-                : 'Hello Alpha Club, I want to subscribe (starting from 200 EGP).'
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
-            <MessageCircle size={18} />
-            <span>{t.heroCta}</span>
-          </a>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <a
+              href={buildGeneralWhatsAppUrl(
+                lang === 'ar'
+                  ? 'أهلاً نادي ألفا، أرغب في الاشتراك (من 200 جنيه) في محلة زياد.'
+                  : 'Hello Alpha Club, I want to subscribe (starting from 200 EGP).'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => logWhatsAppClickIfSubmitted()}
+              className="btn btn-primary"
+            >
+              <MessageCircle size={18} />
+              <span>{t.heroCta}</span>
+            </a>
+
+            <button type="button" onClick={onOpenTrial} className="btn btn-surface">
+              {lang === 'ar' ? 'حجز حصة تجريبية' : 'Book Free Trial'}
+            </button>
+          </div>
 
           <div className="hero-chip">
             <MapPin size={14} />
             <span>{lang === 'ar' ? GYM_CONFIG.addressAr : GYM_CONFIG.addressEn}</span>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function BottomRegistrationSection({ lang = 'ar' }) {
+  return (
+    <section className="section-block">
+      <div className="container">
+        <div className="card" style={{ maxWidth: 680, marginInline: 'auto' }}>
+          <div className="section-header" style={{ marginBottom: 16 }}>
+            <h2 className="section-title">
+              {lang === 'ar' ? 'انضم الآن / حصة تجريبية مجانية' : 'Join Now / Free Trial'}
+            </h2>
+            <p className="section-sub">
+              {lang === 'ar'
+                ? 'سجل بياناتك في ثوانٍ وسيتواصل معك كابتن النادي لتأكيد موعدك.'
+                : 'Leave your details and our coach will confirm your visit.'}
+            </p>
+          </div>
+          <RegistrationForm source="hero_form" lang={lang} />
         </div>
       </div>
     </section>

@@ -3,6 +3,7 @@ import { MessageCircle } from 'lucide-react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import {
+  BottomRegistrationSection,
   ClubGallery,
   HeroSection,
   InfoStrip,
@@ -12,10 +13,16 @@ import {
   TrainersSection,
   TrainingGrid,
 } from './components/HomeSections';
+import { VideoGallerySection } from './components/VideoSection';
 import { ClassesPage, ContactPage, MembershipsPage } from './components/SubPages';
 import { SignUpModal } from './components/Modals';
 import { TRANSLATIONS } from './data/alphaData';
-import { hasCompletedSignup } from './utils/cloudDb';
+import {
+  fetchPublicMedia,
+  fetchPublicOffers,
+  hasCompletedSignup,
+  logWhatsAppClickIfSubmitted,
+} from './utils/cloudDb';
 import { buildGeneralWhatsAppUrl } from './utils/subscriptionUtils';
 import { applyTheme, getInitialTheme } from './utils/theme';
 
@@ -53,6 +60,9 @@ export default function App() {
   const [lang, setLang] = useState('ar');
   const [theme, setTheme] = useState(() => getInitialTheme());
   const [showSignUp, setShowSignUp] = useState(() => !hasCompletedSignup());
+  const [signupSource, setSignupSource] = useState('hero_form');
+  const [media, setMedia] = useState([]);
+  const [offers, setOffers] = useState([]);
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.ar;
 
@@ -64,6 +74,23 @@ export default function App() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPublicData() {
+      const [remoteMedia, remoteOffers] = await Promise.all([
+        fetchPublicMedia(),
+        fetchPublicOffers(),
+      ]);
+      if (cancelled) return;
+      setMedia(remoteMedia);
+      setOffers(remoteOffers);
+    }
+    loadPublicData();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const seo = ROUTE_SEO[route] || ROUTE_SEO.home;
@@ -78,6 +105,15 @@ export default function App() {
     setMeta('meta[property="og:title"]', title);
     setMeta('meta[property="og:description"]', desc);
   }, [route, lang]);
+
+  const heroMedia = media.find((m) => m.type === 'hero') || null;
+  const galleryClips = media.filter((m) => m.type === 'gallery');
+  const activeOffer = offers[0] || null;
+
+  const openTrialModal = (source) => {
+    setSignupSource(source);
+    setShowSignUp(true);
+  };
 
   return (
     <div className="public-shell">
@@ -97,14 +133,41 @@ export default function App() {
       <main id="main-content">
         {route === 'home' && (
           <>
-            <HeroSection lang={lang} />
+            <HeroSection
+              lang={lang}
+              heroMedia={heroMedia}
+              onOpenTrial={() => openTrialModal('hero_form')}
+            />
             <InfoStrip lang={lang} />
+            {activeOffer && (
+              <div
+                style={{
+                  background: 'var(--surface-2)',
+                  borderBottom: '1px solid var(--border)',
+                  paddingBlock: 10,
+                }}
+              >
+                <div
+                  className="container"
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, flexWrap: 'wrap' }}
+                >
+                  <span className="badge-accent">{activeOffer.badge}</span>
+                  <span>{activeOffer.text}</span>
+                </div>
+              </div>
+            )}
             <TrainingGrid lang={lang} />
+            <VideoGallerySection
+              clips={galleryClips}
+              lang={lang}
+              onVideoCta={() => openTrialModal('video_cta')}
+            />
             <MembershipsSection lang={lang} />
             <TrainersSection lang={lang} />
             <ClubGallery lang={lang} />
             <TestimonialsSection lang={lang} />
             <LocationSection lang={lang} />
+            <BottomRegistrationSection lang={lang} />
           </>
         )}
 
@@ -115,12 +178,18 @@ export default function App() {
 
       <Footer onNavigate={setRoute} lang={lang} />
 
-      <SignUpModal isOpen={showSignUp} onClose={() => setShowSignUp(false)} lang={lang} />
+      <SignUpModal
+        isOpen={showSignUp}
+        onClose={() => setShowSignUp(false)}
+        lang={lang}
+        source={signupSource}
+      />
 
       <a
         href={buildGeneralWhatsAppUrl()}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => logWhatsAppClickIfSubmitted()}
         className="wa-floating"
         aria-label={t.waFloating}
       >

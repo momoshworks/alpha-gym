@@ -28,11 +28,15 @@ import {
   Sun,
   Trash2,
   UserPlus,
+  Users,
+  Video,
   X,
   XCircle,
 } from 'lucide-react';
 import AlphaLogo from './AlphaLogo';
-import { GYM_CONFIG, MEMBERSHIPS } from '../data/alphaData';
+import AdminRegistrantsTab from './AdminRegistrantsTab';
+import AdminVideosTab from './AdminVideosTab';
+import { GOAL_OPTIONS, GYM_CONFIG, MEMBERSHIPS, SOURCE_OPTIONS } from '../data/alphaData';
 import {
   addDaysISO,
   buildQrToken,
@@ -46,12 +50,16 @@ import {
 import {
   checkAdminSession,
   checkApiHealth,
+  convertAdminRegistration,
+  fetchAdminOffers,
+  fetchAdminStats,
   fetchLogsFromCloud,
   fetchMembersFromCloud,
   fetchSignupsFromCloud,
   getSavedSignups,
   loginAdmin,
   logoutAdmin,
+  saveAdminOffers,
   saveLogToCloud,
   syncMembersToCloud,
 } from '../utils/cloudDb';
@@ -212,6 +220,9 @@ export default function AdminDashboard({
   const [activeTab, setActiveTab] = useState('members');
   const [waSentIds, setWaSentIds] = useState([]);
   const [cloudSignups, setCloudSignups] = useState(() => getSavedSignups());
+  const [regStats, setRegStats] = useState(null);
+  const [newRegCount, setNewRegCount] = useState(0);
+  const [convertingRegId, setConvertingRegId] = useState(null);
   const cloudHydratedRef = useRef(false);
 
   const [newOfferBadge, setNewOfferBadge] = useState('عرض خاص');
@@ -241,6 +252,10 @@ export default function AdminDashboard({
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const scanHandlerRef = useRef(null);
+  const onUpdateOffersRef = useRef(onUpdateOffers);
+  useEffect(() => {
+    onUpdateOffersRef.current = onUpdateOffers;
+  }, [onUpdateOffers]);
 
   useEffect(() => {
     let cancelled = false;
@@ -261,10 +276,12 @@ export default function AdminDashboard({
     if (!isUnlocked) return;
     let cancelled = false;
     async function hydrateFromCloud() {
-      const [remoteMembers, remoteSignups, remoteLogs] = await Promise.all([
+      const [remoteMembers, remoteSignups, remoteLogs, remoteStats, remoteOffers] = await Promise.all([
         fetchMembersFromCloud(),
         fetchSignupsFromCloud(),
         fetchLogsFromCloud(),
+        fetchAdminStats(),
+        fetchAdminOffers(),
       ]);
       if (cancelled) return;
       if (remoteMembers) {
@@ -277,6 +294,13 @@ export default function AdminDashboard({
       }
       if (remoteSignups) setCloudSignups(remoteSignups);
       if (remoteLogs && remoteLogs.length > 0) setGateLogs(remoteLogs);
+      if (remoteStats?.registrations) {
+        setRegStats(remoteStats.registrations);
+        setNewRegCount(remoteStats.registrations.newCount || 0);
+      }
+      if (remoteOffers && onUpdateOffersRef.current) {
+        onUpdateOffersRef.current(remoteOffers);
+      }
       cloudHydratedRef.current = true;
     }
     hydrateFromCloud();
@@ -405,7 +429,7 @@ export default function AdminDashboard({
     return matchesSearch && matchesFilter;
   });
 
-  const handleAddMember = (e) => {
+  const handleAddMember = async (e) => {
     e.preventDefault();
     const nextNum = 1001 + members.length + Math.floor(Math.random() * 50);
     const start = newMember.startDate || todayISO();
@@ -414,7 +438,8 @@ export default function AdminDashboard({
       (p) => newMember.plan.includes(p.nameAr) || newMember.plan.includes(String(p.price))
     );
     const planPrice = matchedPlan ? matchedPlan.price : 200;
-    const created = {
+
+    let created = {
       id: `ALP-${nextNum}`,
       name: newMember.name.trim(),
       phone: newMember.phone.trim(),
@@ -429,6 +454,29 @@ export default function AdminDashboard({
       frozenAt: null,
       totalFrozenDays: 0,
     };
+
+    if (convertingRegId) {
+      const conv = await convertAdminRegistration(convertingRegId, {
+        memberId: created.id,
+        name: created.name,
+        phone: created.phone,
+        branch: created.branch,
+        plan: created.plan,
+        price: created.price,
+        startDate: created.startDate,
+        endDate: created.endDate,
+      });
+      if (conv?.member) {
+        created = conv.member;
+      }
+      setConvertingRegId(null);
+      const st = await fetchAdminStats();
+      if (st?.registrations) {
+        setRegStats(st.registrations);
+        setNewRegCount(st.registrations.newCount || 0);
+      }
+    }
+
     setMembers((prev) => [created, ...prev]);
     setShowAddModal(false);
     setNewMember({
@@ -743,10 +791,38 @@ export default function AdminDashboard({
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab('registrants')}
+              className={`btn btn-sm ${activeTab === 'registrants' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <Users size={15} /> المسجلون
+              {newRegCount > 0 && (
+                <span
+                  style={{
+                    background: activeTab === 'registrants' ? 'var(--bg)' : 'var(--accent)',
+                    color: activeTab === 'registrants' ? 'var(--text)' : 'var(--on-accent)',
+                    borderRadius: 999,
+                    padding: '1px 7px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}
+                >
+                  {newRegCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab('analytics')}
               className={`btn btn-sm ${activeTab === 'analytics' ? 'btn-primary' : 'btn-outline'}`}
             >
               <BarChart3 size={15} /> الدخل والتحليلات
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('videos')}
+              className={`btn btn-sm ${activeTab === 'videos' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <Video size={15} /> الفيديوهات
             </button>
             <button
               type="button"
@@ -811,9 +887,9 @@ export default function AdminDashboard({
             </strong>
           </div>
           <div className="card" style={{ padding: 18 }}>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>طلبات التسجيل</span>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>المسجلون</span>
             <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>
-              {cloudSignups.length}
+              {regStats ? regStats.total : cloudSignups.length}
             </strong>
           </div>
         </div>
@@ -979,6 +1055,12 @@ export default function AdminDashboard({
                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                           {m.id} · {m.phone}
                         </div>
+                        {m.registrationSource && (
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                            مصدر التسجيل: {SOURCE_OPTIONS.find((s) => s.id === m.registrationSource)?.labelAr || m.registrationSource}
+                            {m.registrationDate ? ` · ${String(m.registrationDate).slice(0, 10)}` : ''}
+                          </div>
+                        )}
                       </td>
                       <td>
                         <div style={{ fontWeight: 700, color: 'var(--accent)' }}>
@@ -1058,9 +1140,113 @@ export default function AdminDashboard({
           </div>
         )}
 
+        {/* TAB 1B: REGISTRANTS */}
+        {activeTab === 'registrants' && (
+          <AdminRegistrantsTab
+            onNewCountChange={setNewRegCount}
+            onViewMember={(memberId) => {
+              setSearchQuery(memberId);
+              setActiveTab('members');
+            }}
+            onConvertRequest={(reg) => {
+              setConvertingRegId(reg.id);
+              setNewMember({
+                name: reg.fullName || '',
+                phone: reg.phone || '',
+                email: '',
+                branch: GYM_CONFIG.addressAr,
+                plan: `${MEMBERSHIPS[0].nameAr} (${MEMBERSHIPS[0].price} EGP)`,
+                startDate: todayISO(),
+              });
+              setShowAddModal(true);
+            }}
+          />
+        )}
+
         {/* TAB 2: ANALYTICS */}
         {activeTab === 'analytics' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {regStats && (
+              <div className="card">
+                <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>تحليل المسجلين والتحويل</h2>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>اليوم</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.today}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>آخر 7 أيام</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.last7Days}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>تم التواصل</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.contacted}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>تم التحويل</div>
+                    <strong style={{ fontSize: '1.35rem' }}>{regStats.converted}</strong>
+                  </div>
+                  <div style={{ padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>نسبة التحويل</div>
+                    <strong style={{ fontSize: '1.35rem', color: 'var(--accent-text)' }}>
+                      {regStats.conversionRate}%
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="grid-2" style={{ gap: 16, marginTop: 8 }}>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>المسجلون مقابل الأعضاء النشطين</div>
+                    {[
+                      { label: 'إجمالي المسجلين', val: regStats.total, color: 'var(--frozen)' },
+                      { label: 'الأعضاء النشطون', val: activeCount, color: 'var(--success)' },
+                    ].map((bar) => {
+                      const maxVal = Math.max(1, regStats.total, activeCount);
+                      return (
+                        <div key={bar.label} style={{ marginBottom: 8 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                            <span>{bar.label}</span>
+                            <strong>{bar.val}</strong>
+                          </div>
+                          <div style={{ height: 8, background: 'var(--surface-2)', borderRadius: 999 }}>
+                            <div
+                              style={{
+                                height: '100%',
+                                width: `${Math.round((bar.val / maxVal) * 100)}%`,
+                                background: bar.color,
+                                borderRadius: 999,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>حسب المصدر والهدف</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {(regStats.bySource || []).map((s) => (
+                        <span key={s.source} className="hero-chip">
+                          {SOURCE_OPTIONS.find((o) => o.id === s.source)?.labelAr || s.source}: {s.c}
+                        </span>
+                      ))}
+                      {(regStats.byGoal || []).map((g) => (
+                        <span key={g.goal} className="hero-chip">
+                          {GOAL_OPTIONS.find((o) => o.id === g.goal)?.labelAr || g.goal}: {g.c}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="grid-2">
               <div className="card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1152,6 +1338,9 @@ export default function AdminDashboard({
           </div>
         )}
 
+        {/* TAB 2B: VIDEOS */}
+        {activeTab === 'videos' && <AdminVideosTab />}
+
         {/* TAB 3: OFFERS */}
         {activeTab === 'offers' && (
           <div className="grid-2" style={{ alignItems: 'start' }}>
@@ -1161,7 +1350,7 @@ export default function AdminDashboard({
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!newOfferText.trim() || !onUpdateOffers) return;
-                  onUpdateOffers([
+                  const nextOffers = [
                     {
                       id: `offer-${Date.now()}`,
                       badge: newOfferBadge.trim() || 'عرض خاص',
@@ -1169,7 +1358,9 @@ export default function AdminDashboard({
                       active: true,
                     },
                     ...offers,
-                  ]);
+                  ];
+                  onUpdateOffers(nextOffers);
+                  saveAdminOffers(nextOffers);
                   setNewOfferText('');
                 }}
               >
@@ -1233,13 +1424,13 @@ export default function AdminDashboard({
                             type="button"
                             className="btn btn-primary btn-sm"
                             onClick={() => {
-                              onUpdateOffers?.(
-                                offers.map((o) =>
-                                  o.id === offer.id
-                                    ? { ...o, badge: editingOfferBadge, text: editingOfferText }
-                                    : o
-                                )
+                              const nextOffers = offers.map((o) =>
+                                o.id === offer.id
+                                  ? { ...o, badge: editingOfferBadge, text: editingOfferText }
+                                  : o
                               );
+                              onUpdateOffers?.(nextOffers);
+                              saveAdminOffers(nextOffers);
                               setEditingOfferId(null);
                             }}
                           >
@@ -1277,13 +1468,13 @@ export default function AdminDashboard({
                           <button
                             type="button"
                             className="btn btn-surface btn-sm"
-                            onClick={() =>
-                              onUpdateOffers?.(
-                                offers.map((o) =>
-                                  o.id === offer.id ? { ...o, active: !o.active } : o
-                                )
-                              )
-                            }
+                            onClick={() => {
+                              const nextOffers = offers.map((o) =>
+                                o.id === offer.id ? { ...o, active: !o.active } : o
+                              );
+                              onUpdateOffers?.(nextOffers);
+                              saveAdminOffers(nextOffers);
+                            }}
                           >
                             {offer.active ? 'إخفاء' : 'تفعيل'}
                           </button>
@@ -1291,9 +1482,11 @@ export default function AdminDashboard({
                             type="button"
                             className="btn btn-outline btn-sm"
                             style={{ color: 'var(--danger)' }}
-                            onClick={() =>
-                              onUpdateOffers?.(offers.filter((o) => o.id !== offer.id))
-                            }
+                            onClick={() => {
+                              const nextOffers = offers.filter((o) => o.id !== offer.id);
+                              onUpdateOffers?.(nextOffers);
+                              saveAdminOffers(nextOffers);
+                            }}
                           >
                             <Trash2 size={13} /> حذف
                           </button>

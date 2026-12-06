@@ -1,3 +1,28 @@
+export const MEDIA_BASE_URL = import.meta.env.VITE_MEDIA_BASE_URL || '';
+
+export const GOAL_OPTIONS = [
+  { id: 'muscle', labelAr: 'تضخيم وبناء عضل', labelEn: 'Muscle Gain' },
+  { id: 'fat_loss', labelAr: 'تنشيف وحرق دهون', labelEn: 'Fat Loss' },
+  { id: 'boxing', labelAr: 'بوكسينج ولياقة قتالية', labelEn: 'Boxing & Conditioning' },
+  { id: 'other', labelAr: 'لياقة عامة / أخرى', labelEn: 'General Fitness / Other' },
+];
+
+export const REG_STATUS_OPTIONS = [
+  { id: 'new', labelAr: 'جديد', labelEn: 'New' },
+  { id: 'contacted', labelAr: 'تم التواصل', labelEn: 'Contacted' },
+  { id: 'trial_booked', labelAr: 'حجز حصة تجريبية', labelEn: 'Trial Booked' },
+  { id: 'converted', labelAr: 'تم التحويل لعضو', labelEn: 'Converted' },
+  { id: 'not_interested', labelAr: 'غير مهتم', labelEn: 'Not Interested' },
+];
+
+export const SOURCE_OPTIONS = [
+  { id: 'hero_form', labelAr: 'نموذج الهيرو', labelEn: 'Hero Form' },
+  { id: 'video_cta', labelAr: 'زر الفيديو', labelEn: 'Video CTA' },
+  { id: 'whatsapp_click', labelAr: 'واتساب', labelEn: 'WhatsApp' },
+  { id: 'walk_in', labelAr: 'زيارة مباشرة', labelEn: 'Walk-in' },
+  { id: 'manual', labelAr: 'إدخال يدوي', labelEn: 'Manual' },
+];
+
 export const GYM_CONFIG = {
   brandAr: 'نادي ألفا',
   brandEn: 'Alpha Club',
