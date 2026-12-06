@@ -275,7 +275,7 @@ export function TestimonialsSection({ lang = 'ar' }) {
                     justifyContent: 'center',
                     fontSize: 13,
                     fontWeight: 700,
-                    color: 'var(--accent)',
+                    color: 'var(--accent-text)',
                   }}
                 >
                   {item.initials}

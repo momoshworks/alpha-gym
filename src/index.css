@@ -7,7 +7,8 @@
   --text-muted: #a3abbd;
   --accent: #e4572e;
   --accent-hover: #cf4922;
-  --on-accent: #f8f9fc;
+  --accent-text: #f07b58;
+  --on-accent: #12151d;
   --success: #3fb97f;
   --warning: #e0a93b;
   --danger: #d9534f;
@@ -29,8 +30,9 @@
   --border: #d5dce6;
   --text: #181c26;
   --text-muted: #4b5568;
-  --accent: #d94a24;
-  --accent-hover: #be3d1b;
+  --accent: #c43b15;
+  --accent-text: #b33310;
+  --accent-hover: #a62d0c;
   --on-accent: #f8f9fc;
   --success: #248a5b;
   --warning: #b88218;
@@ -456,7 +458,7 @@ html[dir='ltr'][data-theme='light'] .hero-scrim {
 }
 
 .info-strip-accent {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -499,7 +501,7 @@ html[dir='ltr'][data-theme='light'] .hero-scrim {
 .price-figure {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
   line-height: 1.2;
 }
 
@@ -630,7 +632,7 @@ html[dir='ltr'][data-theme='light'] .hero-scrim {
   padding: 10px 18px;
   border-radius: 999px;
   background: #25a066;
-  color: #f8f9fc;
+  color: #0c1410;
   font-size: 14px;
   font-weight: 600;
   display: inline-flex;
