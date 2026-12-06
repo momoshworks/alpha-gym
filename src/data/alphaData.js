@@ -1,369 +1,342 @@
-export const NAV_ITEMS = [
-  { id: 'home', label: 'Home', labelAr: 'الرئيسية' },
-  { id: 'memberships', label: 'Memberships', labelAr: 'الاشتراكات' },
-  { id: 'classes', label: 'Classes', labelAr: 'الحصص' },
-  { id: 'locations', label: 'Locations', labelAr: 'الموقع' },
-  { id: 'franchise', label: 'Own A Franchise', labelAr: 'الامتياز التجاري' },
-  { id: 'contact', label: 'Contact', labelAr: 'تواصل معنا' },
-  { id: 'admin', label: 'Admin Portal', labelAr: 'لوحة الأدمن' },
-];
+export const GYM_CONFIG = {
+  brandAr: 'نادي ألفا',
+  brandEn: 'Alpha Club',
+  phoneRaw: '201550580437',
+  phoneDisplay: '+20 15 50580437',
+  email: 'hello@alphaegypt.com',
+  addressAr: 'محلة زياد، مركز سمنود، محافظة الغربية',
+  addressEn: 'Mahallat Al-Ziyad, Samannoud, Gharbia, Egypt',
+  hoursAr: 'مفتوح يوميًا من 6 ص حتى 12 م',
+  hoursEn: 'Open daily 6:00 AM – 12:00 AM',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Mahallat+Al-Ziyad+Samannoud+Gharbia+Egypt',
+  mapsEmbedUrl:
+    'https://maps.google.com/maps?q=Mahallat%20Al-Ziyad,%20Samannoud,%20Gharbia,%20Egypt&t=&z=14&ie=UTF8&iwloc=&output=embed',
+};
 
-export const DEFAULT_OFFERS = [
-  {
-    id: 'offer-1',
-    badge: '🔥 عرض الافتتاح',
-    text: 'خصم خاص على باقة Alpha Pro VIP — اشترك الآن بـ 400 جنيه فقط مع جلستين تدريب شخصي',
-    active: true,
-  },
-  {
-    id: 'offer-2',
-    badge: '⚡ جيم رجالي',
-    text: 'اشتراكات شهرية تبدأ من 200 جنيه — محلة زياد، مركز سمنود، الغربية',
-    active: true,
-  },
-  {
-    id: 'offer-3',
-    badge: '🥊 تدريب مجاني',
-    text: 'حصة ملاكمة وتقوية بدنية مجانية كل جمعة للأعضاء الجدد',
-    active: true,
-  },
-];
-
-export const HERO_SLIDES = [
-  {
-    id: 'strength-studio',
-    type: 'image',
-    eyebrow: 'ALPHA MEN’S CLUB · MAHALLAT AL-ZIYAD',
-    title: 'HEAVY IRON & CHEST POWER',
-    highlight: null,
-    subtitle:
-      'Train like the legends. Heavy dumbbells, Olympic racks, and raw men’s strength at Alpha Club — Mahallat Al-Ziyad, Samannoud.',
-    meta: ['MAHALLAT AL-ZIYAD', 'SAMANNOUD, GHARBIA'],
-    ctaLabel: 'SUBSCRIBE VIA WHATSAPP',
-    ctaRoute: 'memberships',
-    image: './hero-chest-legend.jpg',
-  },
-  {
-    id: 'masterclass',
-    type: 'image',
-    eyebrow: 'SPECIAL EVENT · MEN’S CAMP',
-    title: 'BOXING & CONDITIONING CAMP',
-    highlight: 'FREE FOR MEMBERS AND NON-MEMBERS',
-    subtitle:
-      'Build explosive power, endurance, and ring conditioning in an exclusive evening session led by Alpha Head Coaches.',
-    meta: ['TUESDAY 8 DECEMBER 2026 - 8:00 PM', 'ALPHA CLUB, MAHALLAT AL-ZIYAD'],
-    ctaLabel: 'RESERVE YOUR SPOT',
-    ctaRoute: 'contact',
-    image:
-      'https://images.unsplash.com/photo-1539156171122-7fb21d1535eb?auto=format&fit=crop&w=1800&q=80',
-  },
-  {
-    id: 'video-legacy',
-    type: 'video',
-    eyebrow: 'ALPHA GHARBIA · DISCOVER THE LEGACY',
-    title: 'UNLEASH THE ALPHA WITHIN',
-    highlight: null,
-    subtitle:
-      'Premier men’s strength floor, Olympic lifting platforms, recovery zone, and elite coaching in Mahallat Al-Ziyad, Samannoud Center, Gharbia.',
-    meta: ['MAHALLAT AL-ZIYAD, SAMANNOUD', 'OPEN 6 AM – 12 AM DAILY'],
-    ctaLabel: 'VIEW MEMBERSHIPS',
-    ctaRoute: 'memberships',
-    image: './gym-deadlift.jpg',
-  },
-];
-
-export const LEGACY_PHOTOS = [
-  {
-    src: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80',
-    alt: 'Classic iron barbell training',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80',
-    alt: 'Barbell plates and squat rack',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=80',
-    alt: 'Heavy dumbbell bodybuilding roots',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1535202666646-1a0a3884bc34?auto=format&fit=crop&w=800&q=80',
-    alt: 'Men weightlifting heritage',
-  },
-];
-
-export const DIFFERENT_IMAGE =
-  'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1800&q=80';
-
-export const TRAINING_SLIDES = [
-  {
-    eyebrow: 'TRAINING AT ALPHA',
-    title: 'PERSONAL TRAINING',
-    description:
-      'Achieve your fitness goals with expertly curated workout plans, designed by our personal trainers who offer expert guidance to help you reach peak performance and track progress.',
-    image:
-      'https://images.unsplash.com/photo-1737381508529-a110d717d5a7?auto=format&fit=crop&w=1400&q=80',
-  },
-  {
-    eyebrow: 'TRAINING AT ALPHA',
-    title: 'STRENGTH & CONDITIONING',
-    description:
-      'Whether you’re into heavy lifting, boxing, or metabolic conditioning, our men’s group sessions cater to every fitness level to keep you strong and motivated.',
-    image:
-      'https://images.unsplash.com/photo-1788003759210-ba0f61bc74ac?auto=format&fit=crop&w=1400&q=80',
-  },
-  {
-    eyebrow: 'TRAINING AT ALPHA',
-    title: 'ACHIEVE YOUR FITNESS GOALS',
-    description:
-      'Alpha offers training for everyone, from beginners to pros. Whether using free weights to build strength or our cutting-edge equipment for precision, we have the tools to help you reach your fitness goals.',
-    image:
-      'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=1400&q=80',
-  },
+export const PUBLIC_NAV_ITEMS = [
+  { id: 'home', labelAr: 'الرئيسية', labelEn: 'Home' },
+  { id: 'memberships', labelAr: 'الاشتراكات', labelEn: 'Memberships' },
+  { id: 'classes', labelAr: 'الكلاسات', labelEn: 'Classes' },
+  { id: 'contact', labelAr: 'تواصل معنا', labelEn: 'Contact' },
 ];
 
 export const MEMBERSHIPS = [
   {
-    id: 'alpha-basic',
-    name: 'ALPHA BASIC',
+    id: 'monthly',
+    nameAr: 'اشتراك شهري',
+    nameEn: 'Monthly Plan',
     price: 200,
-    period: 'Per Month (30 Days)',
-    badge: 'STARTER',
-    features: [
-      'Full access to strength & cardio floors',
-      'Digital QR Club Pass (1 Month)',
+    periodAr: 'شهريًا (30 يوم)',
+    periodEn: 'Per Month (30 Days)',
+    badgeAr: 'البداية',
+    badgeEn: 'Starter',
+    featured: false,
+    featuresAr: [
+      'دخول كامل لصالة الحديد والأجهزة',
+      'كارت دخول ذكي بالـ QR لمدة شهر',
+      'لوكر خاص وغرف تغيير ملابس',
+    ],
+    featuresEn: [
+      'Full access to weights & machines floor',
+      '1-month smart QR entry pass',
       'Locker room & shower access',
     ],
   },
   {
-    id: 'alpha-plus',
-    name: 'ALPHA PLUS',
-    price: 300,
-    period: 'Per Month (30 Days)',
-    badge: 'POPULAR',
-    features: [
-      'Unlimited gym floor & group fitness classes',
-      '1 InBody composition assessment',
-      'Subscription freeze option (up to 7 days)',
+    id: 'quarterly',
+    nameAr: 'اشتراك 3 شهور',
+    nameEn: '3-Month Plan',
+    price: 550,
+    periodAr: '3 شهور (90 يوم)',
+    periodEn: '3 Months (90 Days)',
+    badgeAr: 'الأفضل قيمة',
+    badgeEn: 'Best Value',
+    featured: true,
+    featuresAr: [
+      'دخول شامل للحديد والكارديو والكلاسات',
+      'متابعة قياسات InBody وتوجيه مدرب',
+      'إمكانية تجميد الاشتراك حتى 10 أيام',
+    ],
+    featuresEn: [
+      'Full gym, cardio & group classes access',
+      'InBody check-in & coach guidance',
+      'Freeze option up to 10 days',
     ],
   },
   {
-    id: 'alpha-pro',
-    name: 'ALPHA PRO VIP',
-    price: 400,
-    period: 'Per Month (30 Days)',
-    badge: 'BEST VALUE',
-    features: [
-      'Full gym, group classes & recovery zone access',
-      '2 Personal Training strategy sessions',
-      'Priority QR pass + 2 guest passes per month',
+    id: 'yearly',
+    nameAr: 'اشتراك سنوي',
+    nameEn: 'Yearly Plan',
+    price: 1900,
+    periodAr: 'سنة كاملة (365 يوم)',
+    periodEn: 'Full Year (365 Days)',
+    badgeAr: 'توفير أكبر',
+    badgeEn: 'Max Savings',
+    featured: false,
+    featuresAr: [
+      'دخول غير محدود طوال العام + الكلاسات',
+      'جلسات متابعة شهرية مع الكابتن',
+      'تجميد مرن حتى 30 يوم + 4 دعوات أصدقاء',
+    ],
+    featuresEn: [
+      'Unlimited year-round access + classes',
+      'Monthly coach check-in sessions',
+      'Flexible 30-day freeze + 4 guest passes',
     ],
   },
 ];
 
-export const CLASSES_LIST = [
+export const TRAINING_SECTIONS = [
   {
-    id: 'alpha-form',
-    category: 'Sculpt & Core',
-    name: 'ALPHA FORM MEGAFORMER',
-    duration: '50 MIN',
-    intensity: 'High Burn · Low Impact',
-    schedule: 'Daily · 8:00 AM, 11:00 AM, 6:00 PM',
-    description:
-      'Slow, controlled resistance training on custom Megaformer carriages to target deep stabilizing muscles.',
+    id: 'heavy-iron',
+    titleAr: 'حديد تقيل',
+    titleEn: 'Heavy Iron',
+    descAr: 'أوزان حرة، دمبل حتى 60 كجم، وأجهزة عزل عضلي احترافية لكل العضلات.',
+    descEn: 'Free weights, heavy dumbbells, and precision isolation machines for every muscle group.',
   },
   {
-    id: 'alpha-combat',
-    category: 'Combat',
-    name: 'ALPHA BOXING & COMBAT',
-    duration: '60 MIN',
-    intensity: 'High Intensity',
-    schedule: 'Sun, Tue, Thu · 7:30 PM',
-    description:
-      'Heavy bag combinations, footwork drills, and metabolic conditioning built for power and endurance.',
+    id: 'olympic',
+    titleAr: 'رفع أولمبي',
+    titleEn: 'Olympic Lifting',
+    descAr: 'منصات رفع مجهزة للاسكوات والديدليفت والبارات الأولمبية القياسية.',
+    descEn: 'Dedicated rubber platforms for squats, deadlifts, and competition Olympic barbells.',
   },
   {
-    id: 'hiit-burn',
-    category: 'Cardio & HIIT',
-    name: 'ALPHA METCON HIIT',
-    duration: '45 MIN',
-    intensity: 'Max Effort',
-    schedule: 'Daily · 9:00 AM, 5:30 PM, 8:00 PM',
-    description:
-      'Explosive intervals combining SkiErgs, Concept2 rowers, kettlebells, and sled pushes.',
+    id: 'boxing',
+    titleAr: 'بوكسينج',
+    titleEn: 'Boxing',
+    descAr: 'أكياس ملاكمة ثقيلة وتدريبات تحمل وسرعة لرفع اللياقة القتالية.',
+    descEn: 'Heavy bags, footwork drills, and high-output conditioning for stamina and power.',
   },
   {
-    id: 'olympic-strength',
-    category: 'Strength',
-    name: 'BARBELL & STRENGTH LAB',
-    duration: '60 MIN',
-    intensity: 'Progressive Overload',
-    schedule: 'Mon, Wed, Sat · 6:30 PM',
-    description:
-      'Coach-led squat, bench, deadlift, and Olympic lifting technique for serious strength gains.',
-  },
-  {
-    id: 'spin-ride',
-    category: 'Cardio & HIIT',
-    name: 'ALPHA CYCLE',
-    duration: '45 MIN',
-    intensity: 'Endurance',
-    schedule: 'Daily · 10:00 AM, 7:00 PM',
-    description:
-      'Rhythm-driven indoor cycling with hill climbs, sprints, and immersive studio lighting.',
-  },
-  {
-    id: 'mobility-flow',
-    category: 'Recovery',
-    name: 'TAI CHI & MOBILITY FLOW',
-    duration: '55 MIN',
-    intensity: 'Restorative',
-    schedule: 'Tue, Fri · 8:00 PM',
-    description:
-      'Joint decompression, controlled breathing, and dynamic stretching to accelerate recovery.',
+    id: 'classes',
+    titleAr: 'كلاسات جماعية',
+    titleEn: 'Group Classes',
+    descAr: 'حصص لياقة وتقوية وتخسيس جماعية يومية بإشراف مدربين معتمدين.',
+    descEn: 'Daily coach-led strength, HIIT, and conditioning classes built for steady progress.',
   },
 ];
 
-export const BRANCHES = [
+export const TRAINERS = [
   {
-    id: 'mahallat-al-ziyad',
-    name: 'ALPHA — محلة زياد (مركز سمنود)',
-    city: 'Samannoud, Gharbia',
-    address: 'محلة زياد، مركز سمنود، محافظة الغربية (Mahallat Al-Ziyad, Samannoud, Gharbia)',
-    hours: '6:00 AM – 12:00 AM Daily',
-    phone: '+20 100 000 1940',
-    highlights: ['Strength & Olympic Zone', 'Group Fitness Studio', 'QR Smart Gate Access'],
+    id: 'coach-1',
+    nameAr: 'كابتن محمود الشناوي',
+    nameEn: 'Coach Mahmoud El-Shenawy',
+    roleAr: 'مدرب كمال أجسام وتضخيم عضلي',
+    roleEn: 'Bodybuilding & Hypertrophy Coach',
+    expAr: 'خبرة 8 سنوات · برامج تضخيم وتنشيف',
+    expEn: '8 yrs exp · Hypertrophy & cutting plans',
+  },
+  {
+    id: 'coach-2',
+    nameAr: 'كابتن أحمد الشرقاوي',
+    nameEn: 'Coach Ahmed El-Sharkawy',
+    roleAr: 'مدرب رفع أولمبي وقوة بدنية',
+    roleEn: 'Olympic Lifting & Strength Coach',
+    expAr: 'خبرة 6 سنوات · تصحيح أداء وباورليفتنج',
+    expEn: '6 yrs exp · Form & powerlifting',
+  },
+  {
+    id: 'coach-3',
+    nameAr: 'كابتن كريم الجمل',
+    nameEn: 'Coach Karim El-Gamal',
+    roleAr: 'مدرب بوكسينج ولياقة قتالية',
+    roleEn: 'Boxing & Conditioning Coach',
+    expAr: 'خبرة 7 سنوات · لياقة وحرق دهون',
+    expEn: '7 yrs exp · Boxing & fat-loss HIIT',
   },
 ];
-
-export const TRANSLATIONS = {
-  en: {
-    newBadge: 'NEW at Alpha',
-    legacyTitle: 'GLOBAL LEGACY',
-    legacyBody:
-      'Built on the timeless principles of iron, discipline, and transformation, Alpha stands as a modern symbol of strength. From old-school bodybuilding roots to cutting-edge performance campuses, our mission remains the same: to help you become stronger, inside and out.',
-    storyTitle: 'LOCAL STORY',
-    storyBody:
-      'Alpha Mahallat Al-Ziyad brings this global standard home to Samannoud, Gharbia. With state-of-the-art facilities, dedicated men’s strength zones, and a community that motivates, we’ve built more than a gym — we’ve built a brotherhood.',
-    findClubBtn: 'FIND YOUR NEAREST CLUB',
-    diffTitle: 'WHAT MAKES US DIFFERENT',
-    diffBody:
-      'Our club is designed for every fitness level — from first-timers to athletes. We combine science-backed training, premium equipment, and a culture of motivation that keeps you coming back. Because here, strength is more than muscle — it’s a mindset.',
-    testimonialsTitle: 'آراء أعضائنا',
-    testimonialsSub: 'قصص نجاح وتحولات حقيقية من أبطال نادي ألفا',
-    footerCompany: 'OUR COMPANY',
-    footerBenefits: 'EXCLUSIVE BENEFITS',
-    footerBenefitsSub: 'Sign up for exclusive offers, news and events.',
-    footerFollow: 'FOLLOW US',
-    footerRights: '© 2026, Alpha Club Mahallat Al-Ziyad. All rights reserved.',
-    membershipsTitle: 'MEMBERSHIPS',
-    membershipsSub:
-      'Choose the Alpha monthly plan that fits your training rhythm—from 200 to 400 EGP.',
-    classesTitle: 'MEN’S CLASSES',
-    classesSub:
-      'High-energy strength, boxing, and conditioning sessions built for power and endurance.',
-    locationTitle: 'OUR LOCATION',
-    locationSub:
-      'Our flagship men’s club in Mahallat Al-Ziyad, Samannoud Center, Gharbia—built with Olympic lifting platforms and smart QR entry.',
-    franchiseTitle: 'OWN AN ALPHA FRANCHISE',
-    contactTitle: 'CONTACT ALPHA',
-  },
-  ar: {
-    newBadge: 'جديد في ألفا',
-    legacyTitle: 'إرث القوة والاحتراف',
-    legacyBody:
-      'تأسس نادي ألفا على مبادئ الحديد والانضباط والتحول البدني الحقيقي. من جذور كمال الأجسام الكلاسيكية إلى أحدث أجهزة القوة والأداء الرياضي، رسالتنا واحدة: مساعدتك لتصبح أقوى جسديًا وذهنيًا.',
-    storyTitle: 'قصتنا في محلة زياد',
-    storyBody:
-      'نادي ألفا محلة زياد – مركز سمنود – الغربية يجلب لك أحدث المعايير العالمية في تدريب الرجال. بصالات حديد متكاملة، مدربين محترفين، وأجواء تحفيزية، بنينا أكثر من مجرد جيم — بنينا مجتمع أبطال.',
-    findClubBtn: 'عنوان النادي والمواعيد',
-    diffTitle: 'ما يميز نادي ألفا',
-    diffBody:
-      'نادينا مصمم لكل المستويات — من المبتدئين حتى المحترفين. نجمع بين التدريب العلمي، الأجهزة الحديثة، وثقافة الالتزام التي تجعلك تتطور كل يوم. القوة هنا ليست عضلات فقط، بل أسلوب حياة.',
-    footerCompany: 'عن النادي',
-    footerBenefits: 'عروض حصرية',
-    footerBenefitsSub: 'اشترك ليصلك أحدث العروض والأخبار والبطولات.',
-    footerFollow: 'تابعنا',
-    footerRights: '© 2026 نادي ألفا — محلة زياد، مركز سمنود، الغربية. جميع الحقوق محفوظة.',
-    membershipsTitle: 'الاشتراكات الشهرية',
-    membershipsSub: 'اختر الباقة الشهرية المناسبة لك — أسعار تبدأ من 200 إلى 400 جنيه فقط.',
-    classesTitle: 'حصص التدريب الرجالي',
-    classesSub: 'حصص قوة بدنية وملاكمة ولياقة عالية الكثافة لبناء القوة والتحمل.',
-    locationTitle: 'موقع النادي',
-    locationSub:
-      'فرعنا الرئيسي للرجال في محلة زياد، مركز سمنود، محافظة الغربية — مجهز بأحدث الأجهزة وبوابة دخول ذكية بالـ QR.',
-    franchiseTitle: 'امتياز نادي ألفا',
-    contactTitle: 'تواصل معنا',
-  },
-};
 
 export const GALLERY_PHOTOS = [
   {
-    src: './gym-deadlift.jpg',
-    caption: 'POWERLIFTING & DEADLIFT PLATFORM',
-    captionAr: 'منصة الرفعة الميتة والقوة البدنية',
+    src: './gym-deadlift.webp',
+    width: 1264,
+    height: 848,
+    altAr: 'منصة الرفعة الميتة والأوزان الثقيلة في نادي ألفا',
+    altEn: 'Heavy barbell deadlift platform at Alpha Club',
+    captionAr: 'منصة الرفع الأولمبي',
+    captionEn: 'Olympic Lifting Platform',
   },
   {
     src: 'https://images.unsplash.com/photo-1539156171122-7fb21d1535eb?auto=format&fit=crop&w=900&q=80',
-    caption: 'BOXING & RING CONDITIONING',
-    captionAr: 'صالة الملاكمة واللياقة القتالية',
+    width: 900,
+    height: 600,
+    altAr: 'تدريب بوكسينج ولياقة في نادي ألفا',
+    altEn: 'Men boxing conditioning at Alpha Club',
+    captionAr: 'صالة البوكسينج',
+    captionEn: 'Boxing & Conditioning',
   },
   {
     src: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=80',
-    caption: 'STRENGTH & EZ-BAR ZONE',
-    captionAr: 'منطقة الأوزان الحرة والبار',
+    width: 900,
+    height: 600,
+    altAr: 'تمرين بار وأوزان حرة للرجال',
+    altEn: 'Men barbell curl strength training',
+    captionAr: 'صالة الأوزان الحرة',
+    captionEn: 'Free Weights Zone',
   },
   {
     src: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=80',
-    caption: 'HEAVY DUMBBELL ARENA',
-    captionAr: 'صالة الدمبل والأوزان الثقيلة',
+    width: 900,
+    height: 600,
+    altAr: 'ركن الدمبل الثقيلة في نادي ألفا',
+    altEn: 'Heavy dumbbell rack at Alpha Club',
+    captionAr: 'ركن الدمبل الثقيلة',
+    captionEn: 'Heavy Dumbbell Arena',
   },
   {
     src: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80',
-    caption: 'OLYMPIC BARBELL PLATFORMS',
-    captionAr: 'منصات الرفع الأولمبي والاسكوات',
+    width: 900,
+    height: 600,
+    altAr: 'بارات وأقراص حديد للتدريب',
+    altEn: 'Loaded barbell plates on gym floor',
+    captionAr: 'تجهيزات القوة البدنية',
+    captionEn: 'Strength Platforms',
   },
   {
     src: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=80',
-    caption: 'PRO CARDIO & MACHINE FLOOR',
-    captionAr: 'صالة الأجهزة الاحترافية والكارديو',
+    width: 900,
+    height: 600,
+    altAr: 'صالة الأجهزة والكارديو في نادي ألفا',
+    altEn: 'Machines and cardio floor at Alpha Club',
+    captionAr: 'صالة الأجهزة والكارديو',
+    captionEn: 'Machines & Cardio Floor',
   },
 ];
 
 export const TESTIMONIALS = [
   {
-    name: 'مروان عصر',
+    nameAr: 'مروان عصر',
+    nameEn: 'Marwan Asar',
     initials: 'مع',
-    quote:
-      'ألفا غيرت طريقة تمريني تمامًا. صالة الحديد والأجهزة الاحترافية والكباتن ساعدوني أكسر أوزان كنت واقف عندها بقالي سنين.',
+    quoteAr: 'ألفا غيرت طريقة تمريني تمامًا. صالة الحديد والكباتن ساعدوني أكسر أوزاني القديمة.',
+    quoteEn: 'Alpha completely leveled up my training. Solid iron and attentive coaches.',
   },
   {
-    name: 'نجيب شحاتة',
+    nameAr: 'نجيب شحاتة',
+    nameEn: 'Naguib Shehata',
     initials: 'نش',
-    quote:
-      'أول ما بتدخل نادي ألفا في محلة زياد بتحس إنك في مكان احترافي بجد. نظافة ونظام وطاقة حماسية تشجعك تتمرن كل يوم.',
+    quoteAr: 'أول ما بتدخل نادي ألفا في محلة زياد بتحس بالنظام والنظافة وطاقة التمرين.',
+    quoteEn: 'Clean floor, disciplined atmosphere, and great energy in Mahallat Al-Ziyad.',
   },
   {
-    name: 'مصطفى السيد',
+    nameAr: 'مصطفى السيد',
+    nameEn: 'Mostafa El-Sayed',
     initials: 'مس',
-    quote:
-      'حصص القوة والملاكمة ملهاش مثيل في سمنود والغربية كلها. كل كابتن بيركز معاك في الأداء وبيحمسك توصل لأعلى مستوى.',
+    quoteAr: 'حصص البوكسينج والقوة ممتازة، والكباتن بيتابعوا الأداء خطوة بخطوة.',
+    quoteEn: 'Boxing and strength sessions are unmatched with hands-on form coaching.',
   },
   {
-    name: 'طارق منصور',
+    nameAr: 'طارق منصور',
+    nameEn: 'Tarek Mansour',
     initials: 'طم',
-    quote:
-      'حديد تقيل، جو رجالي محترم، ومفيش أي تشتيت. أفضل جيم رجالي في مركز سمنود ومحافظة الغربية بلا منازع.',
-  },
-  {
-    name: 'خالد الجمل',
-    initials: 'خج',
-    quote:
-      'اتمرنت في جيمات كتير في القاهرة والمنصورة، ونادي ألفا في محلة زياد ينافس أكبر الأندية من حيث التجهيز والمتابعة.',
-  },
-  {
-    name: 'محمد مشير',
-    initials: 'مم',
-    quote:
-      'خسيت 18 كيلو في 6 شهور مع الكابتن الشخصي في ألفا. المكان مش مجرد جيم، ده عيلة وصحبة بتشدك لقدام.',
+    quoteAr: 'حديد تقيل وجو رجالي محترم بدون تشتيت. أفضل جيم في مركز سمنود.',
+    quoteEn: 'Serious men’s gym with zero distractions. Best club in Samannoud.',
   },
 ];
+
+export const DEFAULT_OFFERS = [
+  {
+    id: 'offer-1',
+    badge: 'عرض الشهر',
+    text: 'اشتراك شهري يبدأ من 200 جنيه — محلة زياد، مركز سمنود',
+    active: true,
+  },
+];
+
+export const TRANSLATIONS = {
+  ar: {
+    brand: 'نادي ألفا',
+    skip: 'تخطَّ إلى المحتوى',
+    menuOpen: 'فتح القائمة',
+    menuClose: 'إغلاق القائمة',
+    themeToLight: 'الوضع الفاتح',
+    themeToDark: 'الوضع الداكن',
+    langSwitch: 'EN',
+    heroTitle: 'ابدأ تمرينك في ألفا — اشتراك من 200 جنيه',
+    heroSub1: 'حديد · رفع أولمبي · بوكسينج',
+    heroSub2: 'مفتوح يوميًا من 6 ص حتى 12 م',
+    heroCta: 'اشترك عبر واتساب',
+    heroAlt: 'بطل كمال أجسام يتمرن بأوزان ثقيلة في نادي ألفا',
+    infoPriceLabel: 'أسعار تبدأ من',
+    infoPriceValue: '200 جنيه / شهر',
+    infoHoursLabel: 'ساعات العمل',
+    infoHoursValue: 'يوميًا 6 ص – 12 م',
+    infoAddressLabel: 'العنوان',
+    infoAddressValue: 'محلة زياد، مركز سمنود، الغربية',
+    trainingTitle: 'أقسام التدريب',
+    trainingSub: 'مساحات مخصصة للرجال تجمع بين الحديد الثقيل، الرفع الأولمبي، البوكسينج والكلاسات.',
+    membershipsTitle: 'باقات الاشتراك',
+    membershipsSub: 'اختر المدة المناسبة لك واشترك مباشرة عبر واتساب بدون تعقيد.',
+    subscribeBtn: 'اشترك عبر واتساب',
+    trainersTitle: 'فريق المدربين',
+    trainersSub: 'مدربون معتمدون لمتابعة مستواك وتصحيح الأداء.',
+    galleryTitle: 'داخل نادي ألفا',
+    gallerySub: 'لقطات من صالة الحديد والأجهزة في محلة زياد.',
+    testimonialsTitle: 'آراء أعضائنا',
+    testimonialsSub: 'تجارب حقيقية من شباب ورجال نادي ألفا.',
+    locationTitle: 'موقع النادي',
+    locationSub: 'نستقبلكم يوميًا في محلة زياد، مركز سمنود، محافظة الغربية.',
+    directionsBtn: 'الاتجاهات على خرائط جوجل',
+    contactTitle: 'تواصل معنا',
+    contactSub: 'للاستفسار عن الاشتراكات أو حجز حصة تجريبية، راسلنا عبر واتساب أو املأ النموذج.',
+    formName: 'الاسم',
+    formPhone: 'رقم الموبايل',
+    formEmail: 'البريد الإلكتروني (اختياري)',
+    formMessage: 'رسالتك',
+    formSubmit: 'إرسال التسجيل',
+    formSent: 'تم استلام بياناتك بنجاح! سيتواصل معك كابتن النادي قريبًا.',
+    signupTitle: 'سجل بياناتك لحصة تجريبية',
+    signupSub: 'اترك اسمك ورقمك وسنتواصل معك لتأكيد موعدك في نادي ألفا.',
+    signupClose: 'لاحقًا',
+    waFloating: 'واتساب النادي',
+    footerRights: '© 2026 نادي ألفا (Alpha Club) — محلة زياد، مركز سمنود، الغربية.',
+  },
+  en: {
+    brand: 'Alpha Club',
+    skip: 'Skip to content',
+    menuOpen: 'Open menu',
+    menuClose: 'Close menu',
+    themeToLight: 'Light mode',
+    themeToDark: 'Dark mode',
+    langSwitch: 'عربي',
+    heroTitle: 'Start Training at Alpha — From 200 EGP',
+    heroSub1: 'Heavy Iron · Olympic Lifting · Boxing',
+    heroSub2: 'Open daily from 6:00 AM to 12:00 AM',
+    heroCta: 'Subscribe via WhatsApp',
+    heroAlt: 'Strength athlete pressing heavy dumbbells at Alpha Club',
+    infoPriceLabel: 'Plans from',
+    infoPriceValue: '200 EGP / Month',
+    infoHoursLabel: 'Hours',
+    infoHoursValue: 'Daily 6 AM – 12 AM',
+    infoAddressLabel: 'Location',
+    infoAddressValue: 'Mahallat Al-Ziyad, Samannoud',
+    trainingTitle: 'Training Zones',
+    trainingSub: 'Dedicated men’s training floors for heavy iron, Olympic lifting, boxing, and classes.',
+    membershipsTitle: 'Membership Plans',
+    membershipsSub: 'Pick the plan that fits your schedule and subscribe directly on WhatsApp.',
+    subscribeBtn: 'Subscribe via WhatsApp',
+    trainersTitle: 'Coaching Team',
+    trainersSub: 'Experienced coaches guiding your form and progress.',
+    galleryTitle: 'Inside Alpha Club',
+    gallerySub: 'A look inside our strength floor in Mahallat Al-Ziyad.',
+    testimonialsTitle: 'Member Reviews',
+    testimonialsSub: 'Real feedback from men training at Alpha Club.',
+    locationTitle: 'Club Location',
+    locationSub: 'Visit us daily in Mahallat Al-Ziyad, Samannoud, Gharbia.',
+    directionsBtn: 'Open in Google Maps',
+    contactTitle: 'Contact Us',
+    contactSub: 'Questions about memberships or a trial session? Message us on WhatsApp or send a note.',
+    formName: 'Full Name',
+    formPhone: 'Phone Number',
+    formEmail: 'Email (optional)',
+    formMessage: 'Your Message',
+    formSubmit: 'Submit',
+    formSent: 'Received! Our team will contact you shortly.',
+    signupTitle: 'Book a Free Trial',
+    signupSub: 'Leave your name and phone so we can confirm your visit at Alpha Club.',
+    signupClose: 'Later',
+    waFloating: 'WhatsApp',
+    footerRights: '© 2026 Alpha Club — Mahallat Al-Ziyad, Samannoud, Gharbia.',
+  },
+};
