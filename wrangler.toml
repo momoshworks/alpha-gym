@@ -1,0 +1,12 @@
+name = "alpha-gym-api"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alpha-gym-db"
+database_id = "776f7ebc-774e-4093-8ae4-51b3374dd84e"
+
+# Required secrets (configure via `npx wrangler secret put <NAME>`):
+# - ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD)
+# - JWT_SECRET
