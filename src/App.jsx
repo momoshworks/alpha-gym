@@ -25,6 +25,7 @@ import {
 } from './utils/cloudDb';
 import { buildGeneralWhatsAppUrl } from './utils/subscriptionUtils';
 import { applyTheme, getInitialTheme } from './utils/theme';
+import { GridVignetteBackground } from './components/ui/GridVignetteBackground';
 
 const ROUTE_SEO = {
   home: {
@@ -116,7 +117,9 @@ export default function App() {
   };
 
   return (
-    <div className="public-shell">
+    <>
+      <GridVignetteBackground size={48} x={50} y={35} horizontalVignetteSize={85} verticalVignetteSize={70} intensity={80} />
+      <div className="public-shell">
       <a className="skip-link" href="#main-content">
         {t.skip}
       </a>
@@ -196,6 +199,7 @@ export default function App() {
         <MessageCircle size={18} />
         <span>{t.waFloating}</span>
       </a>
-    </div>
+      </div>
+    </>
   );
 }

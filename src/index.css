@@ -63,13 +63,33 @@ html[lang='en'] {
 }
 
 body {
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--text);
   min-height: 100vh;
   overflow-x: clip;
 }
 
+.grid-vignette-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.72;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--text-muted) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--text-muted) 16%, transparent) 1px, transparent 1px);
+}
+
+[data-theme='light'] .grid-vignette-bg {
+  opacity: 0.85;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--text-muted) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--text-muted) 18%, transparent) 1px, transparent 1px);
+}
+
 .public-shell {
+  position: relative;
+  z-index: 1;
   padding-bottom: 84px;
 }
 
@@ -649,7 +669,9 @@ html[dir='ltr'][data-theme='light'] .hero-scrim {
 /* Admin Compact Topbar & Status Colors */
 .admin-shell {
   min-height: 100vh;
-  background: var(--bg);
+  background: transparent;
+  position: relative;
+  z-index: 1;
 }
 
 .admin-topbar {
