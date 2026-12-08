@@ -57,7 +57,17 @@ const ROUTE_SEO = {
 };
 
 export default function App() {
-  const [route, setRoute] = useState('home');
+  const [route, setRoute] = useState(() => {
+    if (typeof window === 'undefined') return 'home';
+    const hash = window.location.hash.replace('#', '');
+    const pageParam = new URLSearchParams(window.location.search).get('page');
+    if (hash === 'memberships' || pageParam === 'memberships' || /\/memberships\/?$/.test(window.location.pathname)) {
+      return 'memberships';
+    }
+    if (hash === 'classes' || pageParam === 'classes') return 'classes';
+    if (hash === 'contact' || pageParam === 'contact') return 'contact';
+    return 'home';
+  });
   const [lang, setLang] = useState('ar');
   const [theme, setTheme] = useState(() => getInitialTheme());
   const [showSignUp, setShowSignUp] = useState(() => !hasCompletedSignup());
@@ -193,7 +203,7 @@ export default function App() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => logWhatsAppClickIfSubmitted()}
-        className="wa-floating"
+        className={`wa-floating ${route === 'memberships' ? 'hide-on-mobile' : ''}`.trim()}
         aria-label={t.waFloating}
       >
         <MessageCircle size={18} />

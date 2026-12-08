@@ -3,10 +3,11 @@ import { MessageCircle } from 'lucide-react';
 import { GYM_CONFIG, TRANSLATIONS } from '../data/alphaData';
 import { saveSignupRecord } from '../utils/cloudDb';
 import { buildGeneralWhatsAppUrl } from '../utils/subscriptionUtils';
-import { LocationSection, MembershipsSection, TrainingGrid } from './HomeSections';
+import { LocationSection, TrainingGrid } from './HomeSections';
+import MembershipsConversionPage from './MembershipsConversionPage';
 
 export function MembershipsPage({ lang = 'ar' }) {
-  return <MembershipsSection lang={lang} />;
+  return <MembershipsConversionPage lang={lang} />;
 }
 
 export function ClassesPage({ lang = 'ar' }) {

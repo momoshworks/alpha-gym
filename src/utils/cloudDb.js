@@ -2,8 +2,26 @@ const SIGNUPS_KEY = 'alpha_gym_signups_v1';
 const SIGNUP_COMPLETED_KEY = 'alpha_signup_completed_v1';
 const SUBMITTED_PHONE_KEY = 'alpha_submitted_phone_v1';
 const ADMIN_TOKEN_KEY = 'alpha_admin_jwt_v1';
+const ADMIN_ROLE_KEY = 'alpha_admin_role_v1';
+const ADMIN_USER_KEY = 'alpha_admin_user_v1';
 export const CLOUDFLARE_API_URL =
   import.meta.env.VITE_CLOUDFLARE_API_URL || 'https://alpha-gym-api.momosh991.workers.dev';
+
+export function getAdminRole() {
+  try {
+    return sessionStorage.getItem(ADMIN_ROLE_KEY) || 'owner';
+  } catch {
+    return 'owner';
+  }
+}
+
+export function getAdminUsername() {
+  try {
+    return sessionStorage.getItem(ADMIN_USER_KEY) || 'owner';
+  } catch {
+    return 'owner';
+  }
+}
 
 export function getAdminToken() {
   try {
@@ -27,22 +45,30 @@ function authHeaders(extra = {}) {
   return token ? { Authorization: `Bearer ${token}`, ...extra } : { ...extra };
 }
 
-export async function loginAdmin(password) {
+export async function loginAdmin(password, username = '') {
   const res = await fetch(`${CLOUDFLARE_API_URL}/auth/login`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password }),
+    body: JSON.stringify({ password, username: username || undefined }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, status: res.status, error: data.error || 'Login failed' };
   if (data.token) setAdminToken(data.token);
-  return { ok: true, expiresAt: data.expiresAt };
+  try {
+    if (data.role) sessionStorage.setItem(ADMIN_ROLE_KEY, data.role);
+    if (data.user) sessionStorage.setItem(ADMIN_USER_KEY, data.user);
+  } catch {
+    // Ignore storage error
+  }
+  return { ok: true, expiresAt: data.expiresAt, user: data.user || 'owner', role: data.role || 'owner' };
 }
 
 export async function logoutAdmin() {
   setAdminToken('');
   try {
+    sessionStorage.removeItem(ADMIN_ROLE_KEY);
+    sessionStorage.removeItem(ADMIN_USER_KEY);
     await fetch(`${CLOUDFLARE_API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
   } catch {
     // Ignore
@@ -51,7 +77,7 @@ export async function logoutAdmin() {
 
 export async function checkAdminSession() {
   const token = getAdminToken();
-  if (!token) return false;
+  if (!token) return null;
   try {
     const res = await fetch(`${CLOUDFLARE_API_URL}/auth/session`, {
       credentials: 'include',
@@ -59,11 +85,18 @@ export async function checkAdminSession() {
     });
     if (!res.ok) {
       setAdminToken('');
-      return false;
+      return null;
     }
-    return true;
+    const data = await res.json().catch(() => ({}));
+    try {
+      if (data.role) sessionStorage.setItem(ADMIN_ROLE_KEY, data.role);
+      if (data.user) sessionStorage.setItem(ADMIN_USER_KEY, data.user);
+    } catch {
+      // Ignore
+    }
+    return { authenticated: true, user: data.user || 'owner', role: data.role || 'owner' };
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -376,3 +409,108 @@ export async function checkApiHealth() {
     return false;
   }
 }
+
+// ─── PHASE 3: PUBLIC PLANS, SETTINGS & PRIVACY-FRIENDLY ANALYTICS ─────────────
+export async function fetchPublicPlans() {
+  try {
+    const res = await fetch(`${CLOUDFLARE_API_URL}/api/plans`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.plans) ? data.plans : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPublicSettings() {
+  try {
+    const res = await fetch(`${CLOUDFLARE_API_URL}/api/settings/public`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.settings || null;
+  } catch {
+    return null;
+  }
+}
+
+export function trackEvent(event, page = '/memberships', planId = '') {
+  try {
+    fetch(`${CLOUDFLARE_API_URL}/api/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event, page, planId }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Ignore telemetry error
+  }
+}
+
+// ─── PHASE 3: ADMIN TODAY, SEARCH, SCAN, RENEW, UNDO, PROFILE ─────────────────
+async function adminJson(path, options = {}) {
+  try {
+    const res = await fetch(`${CLOUDFLARE_API_URL}${path}`, {
+      ...options,
+      credentials: 'include',
+      headers: authHeaders(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json', ...(options.headers || {}) } : options.headers),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, status: res.status, error: data.error || 'Request failed' };
+    return { ok: true, ...data };
+  } catch {
+    return { ok: false, error: 'Network error' };
+  }
+}
+
+export const fetchTodayDashboard = () => adminJson('/api/admin/dashboard/today');
+export const searchAdminGlobal = (q) => adminJson(`/api/admin/search?q=${encodeURIComponent(q)}`);
+export const scanMemberGate = (memberId, branch) =>
+  adminJson('/api/admin/scan', { method: 'POST', body: JSON.stringify({ memberId, branch }) });
+export const renewMemberApi = (memberId, payload) =>
+  adminJson(`/api/admin/members/${encodeURIComponent(memberId)}/renew`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+export const freezeMemberApi = (memberId) =>
+  adminJson(`/api/admin/members/${encodeURIComponent(memberId)}/freeze`, { method: 'POST' });
+export const deleteMemberApi = (memberId) =>
+  adminJson(`/api/admin/members/${encodeURIComponent(memberId)}`, { method: 'DELETE' });
+export const undoAdminAction = (undoId) =>
+  adminJson('/api/admin/undo', { method: 'POST', body: JSON.stringify({ undoId }) });
+export const fetchMemberProfile = (memberId) =>
+  adminJson(`/api/admin/members/${encodeURIComponent(memberId)}/profile`);
+
+// ─── PHASE 3: REMINDERS, REFERRALS, PAYMENTS, FUNNEL, AUDIT, SETTINGS ─────────
+export const fetchReminders = () => adminJson('/api/admin/reminders');
+export const markMemberReminded = (memberId) =>
+  adminJson(`/api/admin/reminders/${encodeURIComponent(memberId)}/mark`, { method: 'POST' });
+export const fetchReferrals = () => adminJson('/api/admin/referrals');
+export const grantReferralBonus = (referralId) =>
+  adminJson(`/api/admin/referrals/${encodeURIComponent(referralId)}/grant`, { method: 'POST' });
+export const fetchPayments = ({ from = '', to = '', method = 'all' } = {}) => {
+  const qs = new URLSearchParams();
+  if (from) qs.set('from', from);
+  if (to) qs.set('to', to);
+  if (method) qs.set('method', method);
+  return adminJson(`/api/admin/payments?${qs.toString()}`);
+};
+export const fetchFunnel = (days = 30) => adminJson(`/api/admin/funnel?days=${days}`);
+export const fetchAuditLogs = () => adminJson('/api/admin/audit');
+export const fetchAdminPlans = () => adminJson('/api/admin/plans');
+export const saveAdminPlan = (plan) =>
+  adminJson('/api/admin/plans', { method: 'POST', body: JSON.stringify(plan) });
+export const deleteAdminPlan = (id) =>
+  adminJson(`/api/admin/plans/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const fetchAdminSettings = () => adminJson('/api/admin/settings');
+export const saveAdminSettings = (settings) =>
+  adminJson('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
+export const fetchAdminTemplates = () => adminJson('/api/admin/templates');
+export const saveAdminTemplates = (templates) =>
+  adminJson('/api/admin/templates', { method: 'PUT', body: JSON.stringify({ templates }) });
+export const fetchAdminUsers = () => adminJson('/api/admin/users');
+export const createAdminUser = (payload) =>
+  adminJson('/api/admin/users', { method: 'POST', body: JSON.stringify(payload) });
+export const deleteAdminUser = (id) =>
+  adminJson(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const importMembersCsv = (members) =>
+  adminJson('/api/admin/members/import', { method: 'POST', body: JSON.stringify({ members }) });

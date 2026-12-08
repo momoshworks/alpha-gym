@@ -3,6 +3,12 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import AdminApp from './AdminApp';
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./admin-sw.js').catch(() => {});
+  });
+}
+
 createRoot(document.getElementById('admin-root')).render(
   <StrictMode>
     <AdminApp />

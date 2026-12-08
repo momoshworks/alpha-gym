@@ -3,13 +3,15 @@ import QRCode from 'qrcode';
 import {
   AlertTriangle,
   BarChart3,
+  Bell,
   Camera,
-  CheckCircle2,
   Copy,
+  CreditCard,
   Download,
   Edit3,
   Eye,
   EyeOff,
+  Home,
   Lock,
   LogOut,
   Megaphone,
@@ -23,19 +25,23 @@ import {
   RotateCcw,
   ScanLine,
   Search,
-  ShieldAlert,
-  ShieldCheck,
+  Settings,
   Sun,
   Trash2,
   UserPlus,
   Users,
   Video,
   X,
-  XCircle,
 } from 'lucide-react';
 import AlphaLogo from './AlphaLogo';
 import AdminRegistrantsTab from './AdminRegistrantsTab';
 import AdminVideosTab from './AdminVideosTab';
+import AdminTodayTab from './AdminTodayTab';
+import AdminScanView from './AdminScanView';
+import AdminMemberProfileModal from './AdminMemberProfileModal';
+import AdminRemindersReferralsTab from './AdminRemindersReferralsTab';
+import AdminPaymentsFunnelTab from './AdminPaymentsFunnelTab';
+import AdminSettingsAuditTab from './AdminSettingsAuditTab';
 import { GOAL_OPTIONS, GYM_CONFIG, MEMBERSHIPS, SOURCE_OPTIONS } from '../data/alphaData';
 import {
   addDaysISO,
@@ -51,17 +57,22 @@ import {
   checkAdminSession,
   checkApiHealth,
   convertAdminRegistration,
+  deleteMemberApi,
   fetchAdminOffers,
   fetchAdminStats,
   fetchLogsFromCloud,
   fetchMembersFromCloud,
   fetchSignupsFromCloud,
+  freezeMemberApi,
+  getAdminRole,
   getSavedSignups,
   loginAdmin,
   logoutAdmin,
   saveAdminOffers,
   saveLogToCloud,
+  searchAdminGlobal,
   syncMembersToCloud,
+  undoAdminAction,
 } from '../utils/cloudDb';
 
 const STORAGE_MEMBERS_KEY = 'alpha_gym_members_v3';
@@ -194,6 +205,8 @@ export default function AdminDashboard({
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [apiOnline, setApiOnline] = useState(false);
+  const [userRole, setUserRole] = useState(() => getAdminRole());
+  const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
@@ -217,7 +230,21 @@ export default function AdminDashboard({
     }
   });
 
-  const [activeTab, setActiveTab] = useState('members');
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'scan') {
+      return 'gate';
+    }
+    return 'today';
+  });
+  const [scanFullscreen, setScanFullscreen] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'scan'
+  );
+  const [profileMemberId, setProfileMemberId] = useState(null);
+  const [undoToast, setUndoToast] = useState(null);
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [globalResults, setGlobalResults] = useState(null);
+  const globalSearchRef = useRef(null);
+  const isOwner = userRole === 'owner';
   const [waSentIds, setWaSentIds] = useState([]);
   const [cloudSignups, setCloudSignups] = useState(() => getSavedSignups());
   const [regStats, setRegStats] = useState(null);
@@ -245,10 +272,9 @@ export default function AdminDashboard({
     startDate: todayISO(),
   });
 
-  const [scanInput, setScanInput] = useState('');
-  const [lastScanResult, setLastScanResult] = useState(null);
+  const [_lastScanResult, setLastScanResult] = useState(null);
   const [cameraActive, setCameraActive] = useState(false);
-  const [cameraError, setCameraError] = useState('');
+  const [_cameraError, setCameraError] = useState('');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const scanHandlerRef = useRef(null);
@@ -260,10 +286,11 @@ export default function AdminDashboard({
   useEffect(() => {
     let cancelled = false;
     async function initAuthAndHealth() {
-      const [healthy, authed] = await Promise.all([checkApiHealth(), checkAdminSession()]);
+      const [healthy, sessionInfo] = await Promise.all([checkApiHealth(), checkAdminSession()]);
       if (cancelled) return;
       setApiOnline(healthy);
-      setIsUnlocked(authed);
+      setIsUnlocked(Boolean(sessionInfo?.authenticated));
+      if (sessionInfo?.role) setUserRole(sessionInfo.role);
       setCheckingSession(false);
     }
     initAuthAndHealth();
@@ -508,14 +535,58 @@ export default function AdminDashboard({
     );
   };
 
-  const handleToggleFreeze = (id) => {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        globalSearchRef.current?.focus();
+      }
+      if (e.key === 'Escape') setGlobalResults(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    const q = globalQuery.trim();
+    if (!q) return;
+    const timer = setTimeout(async () => {
+      const res = await searchAdminGlobal(q);
+      if (res.ok) setGlobalResults(res);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [globalQuery]);
+
+  const showUndo = (undoId, label) => {
+    if (!undoId) return;
+    setUndoToast({ undoId, label });
+    setTimeout(() => {
+      setUndoToast((cur) => (cur?.undoId === undoId ? null : cur));
+    }, 30000);
+  };
+
+  const handleUndoAction = async () => {
+    if (!undoToast?.undoId) return;
+    const res = await undoAdminAction(undoToast.undoId);
+    setUndoToast(null);
+    if (res.ok) {
+      const remoteMembers = await fetchMembersFromCloud();
+      if (remoteMembers) setMembers(remoteMembers);
+    }
+  };
+
+  const handleToggleFreeze = async (id) => {
+    const res = await freezeMemberApi(id);
+    if (res.ok && res.member) {
+      setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, ...res.member } : m)));
+      showUndo(res.undoId, res.member.isFrozen ? 'تم تجميد الاشتراك' : 'تم فك التجميد');
+      return;
+    }
     const today = todayISO();
     setMembers((prev) =>
       prev.map((m) => {
         if (m.id !== id) return m;
-        if (!m.isFrozen) {
-          return { ...m, isFrozen: true, frozenAt: today };
-        }
+        if (!m.isFrozen) return { ...m, isFrozen: true, frozenAt: today };
         const pausedDays = Math.max(0, diffDaysISO(m.frozenAt || today, today));
         return {
           ...m,
@@ -528,9 +599,13 @@ export default function AdminDashboard({
     );
   };
 
-  const handleDeleteMember = (id) => {
+  const handleDeleteMember = async (id) => {
+    if (!isOwner) return;
+    if (!window.confirm('هل أنت متأكد من حذف هذا العضو؟ يمكنك التراجع خلال 30 ثانية.')) return;
+    const res = await deleteMemberApi(id);
     setMembers((prev) => prev.filter((m) => m.id !== id));
     if (qrMember?.id === id) setQrMember(null);
+    if (res.ok) showUndo(res.undoId, 'تم حذف العضو');
   };
 
   const handleResetDemo = () => {
@@ -664,10 +739,11 @@ export default function AdminDashboard({
     e.preventDefault();
     setSubmittingLogin(true);
     setPasswordError('');
-    const res = await loginAdmin(passwordInput.trim());
+    const res = await loginAdmin(passwordInput.trim(), usernameInput.trim());
     setSubmittingLogin(false);
     if (res.ok) {
       setIsUnlocked(true);
+      if (res.role) setUserRole(res.role);
       setPasswordInput('');
     } else if (res.status === 429) {
       setPasswordError('تم تجاوز عدد المحاولات. يرجى الانتظار 15 دقيقة.');
@@ -716,6 +792,18 @@ export default function AdminDashboard({
           </p>
 
           <form onSubmit={handleUnlock}>
+            <div className="form-field">
+              <label className="form-label" htmlFor="admin-username">
+                اسم المستخدم (اختياري للمالك)
+              </label>
+              <input
+                id="admin-username"
+                className="form-input"
+                placeholder="owner أو اسم موظف الاستقبال"
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+              />
+            </div>
             <div className="form-field" style={{ position: 'relative' }}>
               <label className="form-label" htmlFor="admin-password">
                 كلمة المرور
@@ -781,13 +869,74 @@ export default function AdminDashboard({
             />
           </div>
 
+          <div className="admin-global-search">
+            <div style={{ position: 'relative' }}>
+              <Search size={15} style={{ position: 'absolute', insetInlineStart: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+              <input
+                ref={globalSearchRef}
+                className="form-input"
+                style={{ paddingInlineStart: 34, paddingBlock: 7, fontSize: 13.5 }}
+                placeholder="بحث سريع (/) اسم، موبايل، كود..."
+                value={globalQuery}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setGlobalQuery(val);
+                  if (!val.trim()) setGlobalResults(null);
+                }}
+              />
+            </div>
+            {globalResults && (
+              <div className="admin-search-dropdown">
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>الأعضاء ({globalResults.members?.length || 0})</div>
+                {(globalResults.members || []).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    style={{ width: '100%', textAlign: 'start', padding: '6px 8px', borderRadius: 6, display: 'flex', justifyContent: 'space-between', fontSize: 13 }}
+                    onClick={() => {
+                      setProfileMemberId(m.id);
+                      setGlobalResults(null);
+                      setGlobalQuery('');
+                    }}
+                  >
+                    <span><strong>{m.name}</strong> ({m.id})</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{m.endDate}</span>
+                  </button>
+                ))}
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, marginBottom: 4 }}>المسجلون ({globalResults.registrations?.length || 0})</div>
+                {(globalResults.registrations || []).map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    style={{ width: '100%', textAlign: 'start', padding: '6px 8px', borderRadius: 6, display: 'flex', justifyContent: 'space-between', fontSize: 13 }}
+                    onClick={() => {
+                      setActiveTab('registrants');
+                      setGlobalResults(null);
+                      setGlobalQuery('');
+                    }}
+                  >
+                    <span><strong>{r.fullName}</strong></span>
+                    <span dir="ltr" style={{ color: 'var(--text-muted)' }}>{r.phone}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <nav className="admin-tabs" aria-label="Admin sections">
+            <button
+              type="button"
+              onClick={() => setActiveTab('today')}
+              className={`btn btn-sm ${activeTab === 'today' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <Home size={15} /> اليوم
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab('members')}
               className={`btn btn-sm ${activeTab === 'members' ? 'btn-primary' : 'btn-outline'}`}
             >
-              <UserPlus size={15} /> الأعضاء والاشتراكات
+              <UserPlus size={15} /> الأعضاء
             </button>
             <button
               type="button"
@@ -812,32 +961,57 @@ export default function AdminDashboard({
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('analytics')}
-              className={`btn btn-sm ${activeTab === 'analytics' ? 'btn-primary' : 'btn-outline'}`}
-            >
-              <BarChart3 size={15} /> الدخل والتحليلات
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('videos')}
-              className={`btn btn-sm ${activeTab === 'videos' ? 'btn-primary' : 'btn-outline'}`}
-            >
-              <Video size={15} /> الفيديوهات
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('offers')}
-              className={`btn btn-sm ${activeTab === 'offers' ? 'btn-primary' : 'btn-outline'}`}
-            >
-              <Megaphone size={15} /> العروض
-            </button>
-            <button
-              type="button"
               onClick={() => setActiveTab('gate')}
               className={`btn btn-sm ${activeTab === 'gate' ? 'btn-primary' : 'btn-outline'}`}
             >
-              <ScanLine size={15} /> بوابة الـ QR
+              <ScanLine size={15} /> بوابة QR
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('reminders')}
+              className={`btn btn-sm ${activeTab === 'reminders' ? 'btn-primary' : 'btn-outline'}`}
+            >
+              <Bell size={15} /> التذكيرات والإحالات
+            </button>
+            {isOwner && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('payments')}
+                  className={`btn btn-sm ${activeTab === 'payments' ? 'btn-primary' : 'btn-outline'}`}
+                >
+                  <CreditCard size={15} /> المدفوعات والقمع
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('analytics')}
+                  className={`btn btn-sm ${activeTab === 'analytics' ? 'btn-primary' : 'btn-outline'}`}
+                >
+                  <BarChart3 size={15} /> التحليلات
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('videos')}
+                  className={`btn btn-sm ${activeTab === 'videos' ? 'btn-primary' : 'btn-outline'}`}
+                >
+                  <Video size={15} /> الفيديوهات
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('offers')}
+                  className={`btn btn-sm ${activeTab === 'offers' ? 'btn-primary' : 'btn-outline'}`}
+                >
+                  <Megaphone size={15} /> العروض
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('settings')}
+                  className={`btn btn-sm ${activeTab === 'settings' ? 'btn-primary' : 'btn-outline'}`}
+                >
+                  <Settings size={15} /> الإعدادات
+                </button>
+              </>
+            )}
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -866,12 +1040,14 @@ export default function AdminDashboard({
             marginBottom: 24,
           }}
         >
-          <div className="card" style={{ padding: 18 }}>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>إجمالي الدخل</span>
-            <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>
-              {totalIncome.toLocaleString()} ج.م
-            </strong>
-          </div>
+          {isOwner && (
+            <div className="card" style={{ padding: 18 }}>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>إجمالي الدخل</span>
+              <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>
+                {totalIncome.toLocaleString()} ج.م
+              </strong>
+            </div>
+          )}
           <div className="card" style={{ padding: 18 }}>
             <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>إجمالي الأعضاء</span>
             <strong style={{ fontSize: '1.6rem', color: 'var(--text)' }}>{members.length}</strong>
@@ -961,6 +1137,28 @@ export default function AdminDashboard({
               ))}
             </div>
           </div>
+        )}
+
+        {/* TAB 0: TODAY DASHBOARD */}
+        {activeTab === 'today' && (
+          <AdminTodayTab
+            isOwner={isOwner}
+            onNavigateTab={(tab, opts = {}) => {
+              if (opts.filter) setStatusFilter(opts.filter);
+              if (tab === 'scan') {
+                setScanFullscreen(Boolean(opts.fullscreen));
+                setActiveTab('gate');
+              } else {
+                setActiveTab(tab);
+              }
+            }}
+            onQuickAddMember={() => {
+              setActiveTab('members');
+              setShowAddModal(true);
+            }}
+            onQuickAddRegistrant={() => setActiveTab('registrants')}
+            onOpenMemberProfile={(id) => setProfileMemberId(id)}
+          />
         )}
 
         {/* TAB 1: MEMBERS */}
@@ -1109,20 +1307,29 @@ export default function AdminDashboard({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleRenewMember(m.id)}
+                            onClick={() => setProfileMemberId(m.id)}
+                            className="btn btn-outline btn-sm"
+                          >
+                            ملف
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProfileMemberId(m.id)}
                             className="btn btn-primary btn-sm"
                           >
                             <RefreshCw size={14} /> تجديد
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteMember(m.id)}
-                            className="btn btn-outline btn-sm"
-                            aria-label={`Delete ${m.name}`}
-                            style={{ color: 'var(--danger)' }}
-                          >
-                            <Trash2 size={14} /> حذف
-                          </button>
+                          {isOwner && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMember(m.id)}
+                              className="btn btn-outline btn-sm"
+                              aria-label={`Delete ${m.name}`}
+                              style={{ color: 'var(--danger)' }}
+                            >
+                              <Trash2 size={14} /> حذف
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -1500,149 +1707,32 @@ export default function AdminDashboard({
           </div>
         )}
 
+        {activeTab === 'reminders' && (
+          <AdminRemindersReferralsTab onOpenMemberProfile={(id) => setProfileMemberId(id)} />
+        )}
+
+        {isOwner && activeTab === 'payments' && <AdminPaymentsFunnelTab />}
+
+        {isOwner && activeTab === 'settings' && (
+          <AdminSettingsAuditTab
+            members={members}
+            onImported={async () => {
+              const remoteMembers = await fetchMembersFromCloud();
+              if (remoteMembers) setMembers(remoteMembers);
+            }}
+          />
+        )}
+
         {/* TAB 4: GATE ENTRY MONITOR */}
         {activeTab === 'gate' && (
-          <div className="grid-2" style={{ alignItems: 'start' }}>
-            <div className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>ماسح الـ QR للبوابة</h2>
-                <button
-                  type="button"
-                  onClick={() => setCameraActive((prev) => !prev)}
-                  className={`btn btn-sm ${cameraActive ? 'btn-primary' : 'btn-outline'}`}
-                >
-                  <Camera size={14} /> {cameraActive ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا'}
-                </button>
-              </div>
-
-              {cameraActive && (
-                <video
-                  ref={videoRef}
-                  muted
-                  playsInline
-                  style={{ width: '100%', maxHeight: 240, borderRadius: 'var(--radius-sm)' }}
-                />
-              )}
-
-              {cameraError && (
-                <p style={{ fontSize: 13, color: 'var(--warning)' }}>{cameraError}</p>
-              )}
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!scanInput.trim()) return;
-                  handleScanToken(scanInput);
-                  setScanInput('');
-                }}
-                style={{ display: 'flex', gap: 8 }}
-              >
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="أدخل أو امسح كود العضو (مثال: ALP-1001)"
-                  value={scanInput}
-                  onChange={(e) => setScanInput(e.target.value)}
-                />
-                <button type="submit" className="btn btn-primary" style={{ flexShrink: 0 }}>
-                  <ScanLine size={16} /> فحص
-                </button>
-              </form>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {enrichedMembers.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => handleScanToken(buildQrToken(m))}
-                    className="btn btn-outline btn-sm"
-                  >
-                    {m.id} ({m.subState.label})
-                  </button>
-                ))}
-              </div>
-
-              {lastScanResult && (
-                <div
-                  style={{
-                    padding: 16,
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--surface-2)',
-                    border: `2px solid ${
-                      lastScanResult.granted
-                        ? 'var(--success)'
-                        : lastScanResult.status === 'frozen'
-                        ? 'var(--frozen)'
-                        : 'var(--danger)'
-                    }`,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      fontWeight: 700,
-                      color: lastScanResult.granted
-                        ? 'var(--success)'
-                        : lastScanResult.status === 'frozen'
-                        ? 'var(--frozen)'
-                        : 'var(--danger)',
-                      marginBottom: 6,
-                    }}
-                  >
-                    {lastScanResult.granted ? <ShieldCheck size={20} /> : <ShieldAlert size={20} />}
-                    <span>{lastScanResult.title}</span>
-                  </div>
-                  {lastScanResult.member && (
-                    <div style={{ fontSize: 14, marginBottom: 4 }}>
-                      <strong>{lastScanResult.member.name}</strong> ({lastScanResult.member.id})
-                    </div>
-                  )}
-                  <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{lastScanResult.reason}</p>
-                </div>
-              )}
-            </div>
-
-            <div className="card">
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>سجل الدخول المباشر</h2>
-              {gateLogs.length === 0 ? (
-                <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>لا توجد عمليات مسح بعد.</p>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 400, overflowY: 'auto' }}>
-                  {gateLogs.map((log) => (
-                    <div
-                      key={log.id}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        padding: 12,
-                        borderRadius: 'var(--radius-sm)',
-                        background: 'var(--surface-2)',
-                        borderInlineStart: `3px solid ${log.granted ? 'var(--success)' : 'var(--danger)'}`,
-                      }}
-                    >
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 14 }}>
-                          {log.granted ? (
-                            <CheckCircle2 size={15} color="var(--success)" />
-                          ) : (
-                            <XCircle size={15} color="var(--danger)" />
-                          )}
-                          <span>{log.memberName}</span>
-                        </div>
-                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                          {log.memberId} · {log.reason}
-                        </div>
-                      </div>
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{log.time}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+          <AdminScanView
+            initialFullscreen={scanFullscreen}
+            gateLogs={gateLogs}
+            onLogged={async () => {
+              const remoteLogs = await fetchLogsFromCloud();
+              if (remoteLogs) setGateLogs(remoteLogs);
+            }}
+          />
         )}
       </main>
 
@@ -1731,6 +1821,30 @@ export default function AdminDashboard({
           handleScanToken(token);
         }}
       />
+
+      <AdminMemberProfileModal
+        memberId={profileMemberId}
+        isOwner={isOwner}
+        onClose={() => setProfileMemberId(null)}
+        onRenewed={(res) => {
+          if (res.member) {
+            setMembers((prev) => prev.map((m) => (m.id === res.member.id ? { ...m, ...res.member } : m)));
+          }
+          showUndo(res.undoId, 'تم تجديد الاشتراك');
+        }}
+      />
+
+      {undoToast && (
+        <div className="undo-toast" role="status">
+          <span>{undoToast.label}</span>
+          <button type="button" className="btn btn-primary btn-sm" onClick={handleUndoAction}>
+            <RotateCcw size={14} /> تراجع (30ث)
+          </button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setUndoToast(null)} aria-label="إغلاق">
+            <X size={14} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

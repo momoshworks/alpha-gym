@@ -10,6 +10,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
+        memberships: resolve(import.meta.dirname, 'memberships/index.html'),
         admin: resolve(import.meta.dirname, 'admin.html'),
         ads: resolve(import.meta.dirname, 'ads/index.html'),
       },

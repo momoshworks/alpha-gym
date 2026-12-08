@@ -314,6 +314,39 @@ async function ensurePhase3Schema(db) {
   for (const sql of alters) {
     await safeExec(db, sql);
   }
+
+  // Upgrade registrations CHECK(source IN (...)) to allow memberships_page and trial_pass
+  const regSchema = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'registrations'").first();
+  if (regSchema?.sql && !regSchema.sql.includes('memberships_page')) {
+    await db.batch([
+      db.prepare(`CREATE TABLE IF NOT EXISTS registrations_v3 (
+        id TEXT PRIMARY KEY,
+        full_name TEXT NOT NULL,
+        phone TEXT NOT NULL UNIQUE,
+        age INTEGER,
+        goal TEXT NOT NULL DEFAULT 'muscle',
+        preferred_time TEXT NOT NULL DEFAULT '',
+        source TEXT NOT NULL DEFAULT 'hero_form',
+        status TEXT NOT NULL DEFAULT 'new',
+        notes TEXT NOT NULL DEFAULT '',
+        consent INTEGER NOT NULL DEFAULT 0,
+        member_id TEXT,
+        plan_id TEXT,
+        offer_id TEXT,
+        referral_code TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        contacted_at TEXT
+      )`),
+      db.prepare(`INSERT INTO registrations_v3 (id, full_name, phone, age, goal, preferred_time, source, status, notes, consent, member_id, plan_id, offer_id, referral_code, created_at, updated_at, contacted_at)
+        SELECT id, full_name, phone, age, goal, preferred_time, source, status, notes, consent, member_id, plan_id, offer_id, COALESCE(referral_code, ''), created_at, updated_at, contacted_at FROM registrations`),
+      db.prepare(`DROP TABLE registrations`),
+      db.prepare(`ALTER TABLE registrations_v3 RENAME TO registrations`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_registrations_phone ON registrations (phone)`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_registrations_status ON registrations (status)`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_registrations_created_at ON registrations (created_at)`),
+    ]);
+  }
   await safeExec(db, `CREATE INDEX IF NOT EXISTS idx_members_referral_code ON members (referral_code)`);
 
   // Ensure existing members have a referral code
