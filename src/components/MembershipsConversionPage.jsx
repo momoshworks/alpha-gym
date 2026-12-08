@@ -775,7 +775,7 @@ export default function MembershipsConversionPage({ lang = 'ar' }) {
           <div className="grid-2" style={{ marginTop: 18 }}>
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
               <img
-                src="./hero-chest-legend.webp"
+                src={`${typeof window !== 'undefined' && /\/memberships\/?$/.test(window.location.pathname) ? '../' : './'}hero-chest-legend.webp`}
                 alt={isAr ? 'صالة الحديد في نادي ألفا' : 'Alpha Club weights floor'}
                 loading="lazy"
                 style={{ width: '100%', height: 220, objectFit: 'cover' }}
@@ -783,7 +783,7 @@ export default function MembershipsConversionPage({ lang = 'ar' }) {
             </div>
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
               <img
-                src="./gym-deadlift.webp"
+                src={`${typeof window !== 'undefined' && /\/memberships\/?$/.test(window.location.pathname) ? '../' : './'}gym-deadlift.webp`}
                 alt={isAr ? 'الرفع الأولمبي والقوة في نادي ألفا' : 'Olympic lifting at Alpha Club'}
                 loading="lazy"
                 style={{ width: '100%', height: 220, objectFit: 'cover' }}
