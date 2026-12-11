@@ -1,86 +1,114 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Volume2, VolumeX } from 'lucide-react';
 import { resolveMediaUrl, shouldConserveDataOrMotion } from '../utils/mediaUtils';
 
+const STORY_DURATION_MS = 4500;
+
+const DEFAULT_HERO_STORIES = [
+  {
+    src: './hero-chest-legend.webp',
+    altAr: 'صالة الحديد والأوزان الثقيلة في نادي ألفا',
+    altEn: 'Heavy weights floor at Alpha Club',
+  },
+  {
+    src: './gym-deadlift.webp',
+    altAr: 'منصة الرفع الأولمبي والرفعة الميتة',
+    altEn: 'Olympic lifting & deadlift platform',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80',
+    altAr: 'أجهزة وتجهيزات الجيم الحديثة في نادي ألفا',
+    altEn: 'Modern gym equipment at Alpha Club',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1400&q=80',
+    altAr: 'تدريب القوة وبناء العضلات للرجال',
+    altEn: 'Men strength and muscle training',
+  },
+];
+
+function isLikelyImageUrl(url) {
+  if (!url) return false;
+  if (url.includes('youtube.com/watch') || url.includes('youtu.be/')) return false;
+  return true;
+}
+
 export function HeroVideoBackground({ heroMedia, alt }) {
-  const [muted, setMuted] = useState(true);
-  const [manualPlay, setManualPlay] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const videoRef = useRef(null);
   const conserve = shouldConserveDataOrMotion();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [failedSrcs, setFailedSrcs] = useState({});
 
-  const poster = resolveMediaUrl(heroMedia?.posterUrl) || './hero-chest-legend.webp';
-  const mp4 = resolveMediaUrl(heroMedia?.videoUrlMp4);
-  const webm = resolveMediaUrl(heroMedia?.videoUrlWebm);
-  const hasVideo = Boolean((mp4 || webm) && !videoFailed);
+  const slides = useMemo(() => {
+    const list = [];
+    const customPoster = resolveMediaUrl(heroMedia?.posterUrl);
+    if (isLikelyImageUrl(customPoster)) {
+      list.push({ src: customPoster, altAr: alt, altEn: alt });
+    }
+    for (const item of DEFAULT_HERO_STORIES) {
+      if (!list.some((x) => x.src === item.src)) {
+        list.push(item);
+      }
+    }
+    return list;
+  }, [heroMedia?.posterUrl, alt]);
 
-  const toggleMute = () => {
-    if (!videoRef.current) return;
-    videoRef.current.muted = !muted;
-    setMuted(!muted);
-  };
+  useEffect(() => {
+    if (conserve || slides.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, STORY_DURATION_MS);
+    return () => clearInterval(timer);
+  }, [conserve, slides.length]);
 
-  if (!hasVideo || (conserve && !manualPlay)) {
-    return (
-      <>
-        {/* TODO: Replace placeholder poster/video with original Alpha Club Mahallat Al-Ziyad footage */}
-        <img
-          src={poster}
-          alt={alt}
-          width={1376}
-          height={768}
-          className="hero-img"
-          loading="eager"
-          fetchPriority="high"
-        />
-        {hasVideo && conserve && (
-          <button
-            type="button"
-            className="icon-toggle-btn"
-            onClick={() => setManualPlay(true)}
-            aria-label="Play hero video"
-            style={{ position: 'absolute', bottom: 20, insetInlineEnd: 20, zIndex: 4 }}
-          >
-            <Play size={16} />
-          </button>
-        )}
-      </>
-    );
-  }
+  const safeIndex = activeIndex % slides.length;
 
   return (
     <>
-      {/* TODO: Upload club-owned hero.mp4 / hero.webm (720p, <=4MB) to R2 or public/assets/videos/ */}
-      <video
-        ref={videoRef}
-        className="hero-img"
-        poster={poster}
-        autoPlay
-        muted={muted}
-        loop
-        playsInline
-        preload="auto"
-        onError={() => setVideoFailed(true)}
-      >
-        {webm && <source src={webm} type="video/webm" />}
-        {mp4 && <source src={mp4} type="video/mp4" />}
-      </video>
+      {/* Story Progress Bars at top of Hero */}
+      <div className="hero-story-bars" role="tablist" aria-label="معرض صور النادي">
+        {slides.map((slide, idx) => {
+          const stateClass =
+            idx < safeIndex ? 'is-done' : idx === safeIndex ? (conserve ? 'is-done' : 'is-active') : '';
+          return (
+            <button
+              key={slide.src}
+              type="button"
+              role="tab"
+              aria-selected={idx === safeIndex}
+              aria-label={`صورة ${idx + 1}`}
+              className={`hero-story-bar ${stateClass}`}
+              onClick={() => setActiveIndex(idx)}
+            >
+              <span
+                className="hero-story-fill"
+                style={{ animationDuration: `${STORY_DURATION_MS}ms` }}
+              />
+            </button>
+          );
+        })}
+      </div>
 
-      <button
-        type="button"
-        className="icon-toggle-btn"
-        onClick={toggleMute}
-        aria-label={muted ? 'Unmute video' : 'Mute video'}
-        style={{
-          position: 'absolute',
-          bottom: 20,
-          insetInlineEnd: 20,
-          zIndex: 4,
-          background: 'rgba(18, 21, 29, 0.72)',
-        }}
-      >
-        {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-      </button>
+      {/* Crossfading Story Images */}
+      {slides.map((slide, idx) => {
+        const src = failedSrcs[slide.src] ? './hero-chest-legend.webp' : slide.src;
+        return (
+          <img
+            key={slide.src}
+            src={src}
+            alt={idx === safeIndex ? slide.altAr || alt : ''}
+            width={1376}
+            height={768}
+            className={`hero-img hero-story-img ${idx === safeIndex ? 'is-active' : ''}`}
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            fetchPriority={idx === 0 ? 'high' : 'auto'}
+            onError={() => {
+              if (!failedSrcs[slide.src]) {
+                setFailedSrcs((prev) => ({ ...prev, [slide.src]: true }));
+              }
+            }}
+          />
+        );
+      })}
     </>
   );
 }

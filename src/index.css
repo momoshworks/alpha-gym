@@ -372,6 +372,70 @@ img {
   object-position: center;
 }
 
+.hero-story-img {
+  opacity: 0;
+  transition: opacity 0.75s var(--ease);
+}
+
+.hero-story-img.is-active {
+  opacity: 1;
+}
+
+.hero-story-bars {
+  position: absolute;
+  top: 14px;
+  inset-inline: 16px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.hero-story-bar {
+  flex: 1;
+  height: 4px;
+  min-height: 4px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(230, 232, 238, 0.28);
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-story-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.hero-story-bar.is-done .hero-story-fill {
+  width: 100%;
+}
+
+.hero-story-bar.is-active .hero-story-fill {
+  animation-name: heroStoryProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes heroStoryProgress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-story-img {
+    transition: none;
+  }
+}
+
 .hero-scrim {
   position: absolute;
   inset: 0;
